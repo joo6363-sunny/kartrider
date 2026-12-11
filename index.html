@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>2D Kart Racer</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:#202020;
+}
+
+canvas{
+    display:block;
+    background:#5ca85c;
+}
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const keys={};
+
+document.addEventListener("keydown",e=>{
+    keys[e.key]=true;
+});
+
+document.addEventListener("keyup",e=>{
+    keys[e.key]=false;
+});
+
+const TRACK_WIDTH = 260;
+
+const track = [
+
+{x:700,y:2400}, // 스타트
+
+// 긴 직선
+{x:400,y:2200},
+{x:300,y:1800},
+
+// 좌 헤어핀
+{x:250,y:1400},
+{x:400,y:1000},
+{x:250,y:700},
+
+// 상단 복합
+{x:450,y:350},
+{x:900,y:250},
+{x:1300,y:350},
+
+// 첫 S
+{x:1500,y:700},
+{x:1200,y:900},
+{x:1600,y:1200},
+
+// 역코너
+{x:1900,y:900},
+{x:2200,y:500},
+
+// 우측 헤어핀
+{x:2600,y:350},
+{x:2900,y:700},
+
+// 고속직선
+{x:2900,y:1200},
+{x:2500,y:1500},
+
+// 두번째 S
+{x:2100,y:1700},
+{x:2500,y:2000},
+{x:2100,y:2300},
+
+// 하단 복합
+{x:1700,y:2200},
+{x:1400,y:2600},
+{x:1000,y:2300},
+
+// 마지막 헤어핀
+{x:700,y:2600},
+{x:400,y:2500},
+
+// 스타트 복귀
+{x:700,y:2400}
+
+];
+
+const car={
+x:350,
+y:1650,
+
+angle:-2.3,
+velocityAngle:-2.3,
+
+speed:0,
+
+maxSpeed:3.5,
+
+boost:0,
+boosting:false,
+boostTimer:0
+};
+let smoke=[];
+let lap=1;
+let passedTop=false;
+
+function dist(x1,y1,x2,y2){
+ return Math.hypot(x2-x1,y2-y1);
+}
+
+function pointLineDistance(px,py,x1,y1,x2,y2){
+
+ const A=px-x1;
+ const B=py-y1;
+
+ const C=x2-x1;
+ const D=y2-y1;
+
+ const dot=A*C+B*D;
+ const len=C*C+D*D;
+
+ let t=dot/len;
+
+ t=Math.max(0,Math.min(1,t));
+
+ const nx=x1+t*C;
+ const ny=y1+t*D;
+
+ return dist(px,py,nx,ny);
+}
+
+function roadDistance(px,py){
+
+ let min=999999;
+
+ for(let i=0;i<track.length-1;i++){
+
+   const p1=track[i];
+   const p2=track[i+1];
+
+   const d=
+   pointLineDistance(
+     px,py,
+     p1.x,p1.y,
+     p2.x,p2.y
+   );
+
+   if(d<min) min=d;
+ }
+
+ return min;
+}
+
+function update(){
+
+ const drifting=keys["Shift"];
+
+ if(keys["ArrowUp"])
+   car.speed+=0.05;
+
+ if(keys["ArrowDown"])
+   car.speed-=0.08;
+
+ car.speed*=0.992;
+
+ if(car.speed>car.maxSpeed)
+   car.speed=car.maxSpeed;
+
+ if(car.speed<-1.5)
+   car.speed=-1.5;
+
+ let turnSpeed =
+ Math.min(car.speed/3.5,1);
+
+ if(turnSpeed<0)
+   turnSpeed=0;
+
+ if(keys["ArrowLeft"])
+   car.angle-=0.012*turnSpeed;
+
+ if(keys["ArrowRight"])
+   car.angle+=0.012*turnSpeed;
+
+ if(drifting){
+
+   if(keys["ArrowLeft"])
+      car.angle-=0.004;
+
+   if(keys["ArrowRight"])
+      car.angle+=0.004;
+
+   car.velocityAngle +=
+   (car.angle-car.velocityAngle)
+   *0.18;
+
+   car.speed*=0.996;
+
+   car.boost += Math.max(car.speed,1) * 0.1;
+
+   if(car.boost>100)
+      car.boost=100;
+
+   if(car.speed>1){
+
+      smoke.push({
+        x:car.x,
+        y:car.y,
+        life:18
+      });
+
+   }
+
+ }else{
+
+   car.velocityAngle +=
+   (car.angle-car.velocityAngle)
+   *0.35;
+ }
+
+ if(
+   (keys["Control"] ||
+    keys["ControlLeft"] ||
+    keys["ControlRight"])
+   &&
+   car.boost>=100 &&
+   !car.boosting
+ ){
+
+    car.boost=0;
+    car.boosting=true;
+    car.boostTimer=300;
+ }
+
+ if(car.boosting){
+
+    car.maxSpeed=5;
+
+    car.boostTimer--;
+
+    if(car.boostTimer<=0){
+
+       car.boosting=false;
+       car.maxSpeed=3.5;
+    }
+ }
+
+ car.x+=
+ Math.cos(car.velocityAngle)
+ *car.speed;
+
+ car.y+=
+ Math.sin(car.velocityAngle)
+ *car.speed;
+
+ const d=
+ roadDistance(
+   car.x,
+   car.y
+ );
+
+ if(d>TRACK_WIDTH){
+
+    car.speed*=0.88;
+ }
+
+ smoke=smoke.filter(v=>v.life>0);
+
+ smoke.forEach(v=>{
+   v.life--;
+ });
+
+ if(car.y<350)
+    passedTop=true;
+
+ if(
+   passedTop &&
+   car.y>1700 &&
+   car.x<800
+ ){
+    lap++;
+    passedTop=false;
+ }
+}
+
+function drawTrack(){
+
+ ctx.lineCap="round";
+ ctx.lineJoin="round";
+
+ ctx.strokeStyle="#666";
+ ctx.lineWidth=TRACK_WIDTH*2;
+
+ ctx.beginPath();
+
+ ctx.moveTo(
+ track[0].x,
+ track[0].y
+ );
+
+ for(const p of track){
+
+   ctx.lineTo(
+     p.x,
+     p.y
+   );
+ }
+
+ ctx.stroke();
+
+ ctx.strokeStyle="#fff";
+ ctx.lineWidth=4;
+ ctx.stroke();
+
+ ctx.strokeStyle="#ffd800";
+ ctx.lineWidth=2;
+
+ ctx.setLineDash([20,20]);
+
+ ctx.stroke();
+
+ ctx.setLineDash([]);
+
+ 
+}
+
+function drawTrees(){
+
+ for(let i=0;i<150;i++){
+
+   const x=(i*437)%2500;
+   const y=(i*223)%2200;
+
+   ctx.beginPath();
+
+   ctx.arc(
+     x,y,
+     20,
+     0,
+     Math.PI*2
+   );
+
+   ctx.fillStyle="#1f6d1f";
+
+   ctx.fill();
+ }
+}
+
+function drawSmoke(){
+
+ smoke.forEach(s=>{
+
+  ctx.beginPath();
+
+  ctx.arc(
+    s.x,
+    s.y,
+    8,
+    0,
+    Math.PI*2
+  );
+
+  ctx.fillStyle=
+  "rgba(255,255,255,"+
+  (s.life/18)+")";
+
+  ctx.fill();
+
+ });
+}
+
+function drawCar(){
+
+    ctx.save();
+
+    ctx.translate(
+        car.x,
+        car.y
+    );
+
+    ctx.rotate(car.angle);
+
+    // 차체
+    ctx.fillStyle =
+    car.boosting
+    ? "#00ffff"
+    : "#ff3b30";
+
+    ctx.beginPath();
+
+    // 앞이 뾰족한 카트 모양
+    ctx.moveTo(22,0);      // 앞 범퍼
+    ctx.lineTo(8,-12);
+    ctx.lineTo(-20,-12);
+    ctx.lineTo(-24,0);
+    ctx.lineTo(-20,12);
+    ctx.lineTo(8,12);
+
+    ctx.closePath();
+    ctx.fill();
+
+    // 앞유리
+    ctx.fillStyle="#87CEEB";
+
+    ctx.beginPath();
+    ctx.moveTo(10,0);
+    ctx.lineTo(2,-7);
+    ctx.lineTo(-5,-7);
+    ctx.lineTo(-5,7);
+    ctx.lineTo(2,7);
+
+    ctx.closePath();
+    ctx.fill();
+
+    // 앞 라이트
+    ctx.fillStyle="#ffff66";
+
+    ctx.beginPath();
+    ctx.arc(18,-5,3,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(18,5,3,0,Math.PI*2);
+    ctx.fill();
+
+    // 뒷 라이트
+    ctx.fillStyle="#ff2222";
+
+    ctx.beginPath();
+    ctx.arc(-18,-6,2.5,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(-18,6,2.5,0,Math.PI*2);
+    ctx.fill();
+
+    // 바퀴
+    ctx.fillStyle="#111";
+
+    ctx.fillRect(-18,-16,8,6);
+    ctx.fillRect(8,-16,8,6);
+
+    ctx.fillRect(-18,10,8,6);
+    ctx.fillRect(8,10,8,6);
+
+    ctx.restore();
+}
+
+function drawHUD(){
+
+ ctx.fillStyle="black";
+ ctx.fillRect(20,20,220,22);
+
+ ctx.fillStyle="#00ffff";
+ ctx.fillRect(
+   20,
+   20,
+   car.boost*2.2,
+   22
+ );
+
+ ctx.strokeStyle="#fff";
+ ctx.strokeRect(
+   20,20,
+   220,22
+ );
+
+ ctx.fillStyle="white";
+ ctx.font="20px Arial";
+
+ ctx.fillText(
+   "BOOST",
+   250,
+   38
+ );
+
+ ctx.fillText(
+   "Speed : " +
+   Math.round(car.speed*30),
+   20,
+   80
+ );
+
+ ctx.fillText(
+   "Lap : "+lap,
+   20,
+   115
+ );
+
+ ctx.fillText(
+   "Shift = Drift",
+   20,
+   150
+ );
+
+ ctx.fillText(
+   "Ctrl = Boost",
+   20,
+   185
+ );
+}
+
+function drawMiniMap(){
+
+ const mx=
+ canvas.width-220;
+
+ const my=20;
+ const scale=0.08;
+
+ ctx.fillStyle=
+ "rgba(0,0,0,.6)";
+
+ ctx.fillRect(
+   mx,my,
+   200,180
+ );
+
+ ctx.strokeStyle="#fff";
+
+ ctx.beginPath();
+
+ ctx.moveTo(
+   mx+track[0].x*scale,
+   my+track[0].y*scale
+ );
+
+ for(const p of track){
+
+   ctx.lineTo(
+     mx+p.x*scale,
+     my+p.y*scale
+   );
+ }
+
+ ctx.stroke();
+
+ ctx.fillStyle="red";
+
+ ctx.beginPath();
+
+ ctx.arc(
+   mx+car.x*scale,
+   my+car.y*scale,
+   4,
+   0,
+   Math.PI*2
+ );
+
+ ctx.fill();
+}
+
+function render(){
+
+ ctx.clearRect(
+   0,
+   0,
+   canvas.width,
+   canvas.height
+ );
+
+ const cameraX=
+ car.x-canvas.width/2;
+
+ const cameraY=
+ car.y-canvas.height/2;
+
+ ctx.save();
+
+ ctx.translate(
+   -cameraX,
+   -cameraY
+ );
+
+ drawTrees();
+ drawTrack();
+ drawSmoke();
+ drawCar();
+
+ ctx.restore();
+
+ drawHUD();
+ drawMiniMap();
+}
+
+function loop(){
+
+ update();
+ render();
+
+ requestAnimationFrame(loop);
+}
+
+loop();
+
+</script>
+
+</body>
+</html>
