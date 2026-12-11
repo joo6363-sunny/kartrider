@@ -111,8 +111,9 @@ boosting:false,
 boostTimer:0
 };
 let smoke=[];
-let lap=1;
-let passedTop=false;
+let startTime = Date.now();
+let finished = false;
+let passedTop = false;
 
 function dist(x1,y1,x2,y2){
  return Math.hypot(x2-x1,y2-y1);
@@ -162,6 +163,10 @@ function roadDistance(px,py){
 }
 
 function update(){
+
+  if(finished){
+    return;
+}
 
  const drifting=keys["Shift"];
 
@@ -279,17 +284,35 @@ function update(){
    v.life--;
  });
 
- if(car.y<350)
-    passedTop=true;
+ // 맵 최상단 도달
 
- if(
-   passedTop &&
-   car.y>1700 &&
-   car.x<800
- ){
-    lap++;
-    passedTop=false;
- }
+if(car.y < 350){
+    passedTop = true;
+}
+
+// 출발지 근처 복귀
+
+if(
+    passedTop &&
+    !finished &&
+    car.x > 200 &&
+    car.x < 500 &&
+    car.y > 1450 &&
+    car.y < 1850
+){
+
+    finished = true;
+
+    const clearTime =
+    ((Date.now()-startTime)/1000)
+    .toFixed(2);
+
+    alert(
+      "🏁 클리어!\n\n기록 : " +
+      clearTime +
+      "초"
+    );
+}
 }
 
 function drawTrack(){
@@ -490,11 +513,15 @@ function drawHUD(){
    80
  );
 
- ctx.fillText(
-   "Lap : "+lap,
+ const nowTime =
+((Date.now()-startTime)/1000)
+.toFixed(1);
+
+ctx.fillText(
+   "Time : "+nowTime+"s",
    20,
    115
- );
+);
 
  ctx.fillText(
    "Shift = Drift",
@@ -507,6 +534,18 @@ function drawHUD(){
    20,
    185
  );
+
+ if(finished){
+
+    ctx.fillStyle="yellow";
+    ctx.font="48px Arial";
+
+    ctx.fillText(
+      "CLEAR!",
+      canvas.width/2-100,
+      100
+    );
+}
 }
 
 function drawMiniMap(){
