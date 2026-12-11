@@ -286,7 +286,7 @@ function update(){
 
  // 맵 최상단 도달
 
-if(car.y < 350){
+if(car.y < 700){
     passedTop = true;
 }
 
@@ -295,10 +295,8 @@ if(car.y < 350){
 if(
     passedTop &&
     !finished &&
-    car.x > 200 &&
-    car.x < 500 &&
-    car.y > 1450 &&
-    car.y < 1850
+    Math.abs(car.x - 350) < 180 &&
+    Math.abs(car.y - 1650) < 180
 ){
 
     finished = true;
