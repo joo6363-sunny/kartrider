@@ -5,15 +5,552 @@
 <title>2D Kart Racer</title>
 
 <style>
+*{
+    box-sizing:border-box;
+}
+
 body{
     margin:0;
     overflow:hidden;
-    background:#202020;
+    background:#090e16;
+    color:#f4f7fb;
+    font-family:Arial,"Malgun Gothic",sans-serif;
 }
 
 canvas{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
     display:block;
     background:#5ca85c;
+    opacity:.2;
+    filter:blur(3px) saturate(.7);
+    transform:scale(1.015);
+    transition:opacity .5s ease,filter .5s ease,transform .5s ease;
+}
+
+body.race-active canvas{
+    opacity:1;
+    filter:none;
+    transform:none;
+}
+
+.menu-screen{
+    position:fixed;
+    inset:0;
+    z-index:5;
+    display:grid;
+    place-items:center;
+    overflow-y:auto;
+    padding:32px;
+    background:
+        radial-gradient(ellipse at 82% 18%,rgba(0,224,170,.11),transparent 35%),
+        linear-gradient(115deg,rgba(7,11,18,.97),rgba(12,19,29,.91) 58%,rgba(8,14,22,.95));
+    opacity:1;
+    visibility:visible;
+    transition:opacity .4s ease,visibility .4s ease;
+}
+
+.menu-screen.is-hidden{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+}
+
+.menu-shell{
+    width:min(1100px,100%);
+    margin:auto;
+}
+
+.menu-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:clamp(32px,6vh,64px);
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:#f7fbff;
+    font-size:14px;
+    font-weight:800;
+    letter-spacing:.18em;
+}
+
+.brand-mark{
+    display:grid;
+    width:38px;
+    height:38px;
+    place-items:center;
+    border:1px solid rgba(89,244,197,.45);
+    border-radius:12px;
+    color:#59f4c5;
+    font-size:20px;
+    box-shadow:0 0 24px rgba(89,244,197,.12);
+}
+
+.menu-status{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:9px 13px;
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:999px;
+    color:#b5c2d0;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.12em;
+}
+
+.status-dot{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#59f4c5;
+    box-shadow:0 0 12px #59f4c5;
+}
+
+.menu-content{
+    display:grid;
+    grid-template-columns:minmax(0,.88fr) minmax(390px,1.12fr);
+    align-items:center;
+    gap:clamp(36px,7vw,92px);
+}
+
+.eyebrow{
+    margin:0 0 20px;
+    color:#59f4c5;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.2em;
+}
+
+.menu-copy h1{
+    margin:0;
+    font-size:clamp(42px,6vw,76px);
+    line-height:1.04;
+    letter-spacing:-.055em;
+}
+
+.menu-copy h1 span{
+    color:#59f4c5;
+}
+
+.menu-description{
+    max-width:390px;
+    margin:22px 0 0;
+    color:#aab7c6;
+    font-size:15px;
+    line-height:1.8;
+}
+
+.race-summary{
+    display:flex;
+    gap:26px;
+    margin-top:32px;
+}
+
+.summary-item{
+    display:grid;
+    gap:5px;
+}
+
+.summary-value{
+    color:#f4f7fb;
+    font-size:18px;
+    font-weight:800;
+}
+
+.summary-label{
+    color:#7f8d9d;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.13em;
+}
+
+.map-section{
+    min-width:0;
+}
+
+.section-heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:0 2px 12px;
+    color:#c8d3df;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.14em;
+}
+
+.map-count{
+    color:#8191a2;
+    font-size:11px;
+    letter-spacing:.08em;
+}
+
+.map-list{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+}
+
+.map-card{
+    display:block;
+    width:100%;
+    padding:0;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:18px;
+    background:#111a25;
+    color:inherit;
+    text-align:left;
+    cursor:pointer;
+    transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+
+.map-card:hover{
+    transform:translateY(-3px);
+}
+
+.map-card.is-selected{
+    border-color:rgba(89,244,197,.75);
+    box-shadow:0 0 0 1px rgba(89,244,197,.16),0 18px 55px rgba(0,0,0,.32);
+}
+
+.map-card:not(.is-selected) .map-selected-mark{
+    opacity:0;
+    transform:scale(.7);
+}
+
+.map-art{
+    position:relative;
+    height:140px;
+    overflow:hidden;
+    background:
+        radial-gradient(ellipse at 52% 55%,var(--map-art-glow),transparent 58%),
+        linear-gradient(145deg,var(--map-art-light),var(--map-art-dark));
+}
+
+.map-art:before{
+    position:absolute;
+    inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:28px 28px;
+    content:"";
+    mask-image:linear-gradient(to bottom,black,transparent);
+}
+
+.map-art svg{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+}
+
+.map-tag{
+    position:absolute;
+    top:16px;
+    left:16px;
+    z-index:1;
+    padding:7px 10px;
+    border:1px solid rgba(89,244,197,.35);
+    border-radius:999px;
+    background:rgba(9,17,23,.72);
+    color:#7cf8d1;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:.14em;
+}
+
+.map-selected-mark{
+    position:absolute;
+    top:15px;
+    right:16px;
+    z-index:1;
+    display:grid;
+    width:27px;
+    height:27px;
+    place-items:center;
+    border-radius:50%;
+    background:#59f4c5;
+    color:#0a1717;
+    font-size:15px;
+    font-weight:900;
+}
+
+.map-details{
+    display:grid;
+    align-content:space-between;
+    gap:9px;
+    min-height:106px;
+    padding:14px;
+}
+
+.map-name{
+    margin:0;
+    font-size:17px;
+    font-weight:800;
+    letter-spacing:-.03em;
+}
+
+.map-subtitle{
+    margin:5px 0 0;
+    color:#8998a8;
+    font-size:9px;
+    line-height:1.45;
+    letter-spacing:.08em;
+}
+
+.map-difficulty{
+    flex:none;
+    padding:8px 10px;
+    border-radius:8px;
+    background:rgba(255,190,92,.1);
+    color:#ffc66d;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.08em;
+}
+
+.difficulty-path{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:12px;
+    color:#8291a1;
+    font-size:9px;
+    font-weight:700;
+    letter-spacing:.12em;
+}
+
+.difficulty-path strong{
+    color:#b9c6d3;
+    font-size:9px;
+    letter-spacing:.08em;
+}
+
+.difficulty-path i{
+    margin:0 3px;
+    color:#59f4c5;
+    font-style:normal;
+}
+
+.kart-section{
+    margin-top:30px;
+}
+
+.kart-list{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+}
+
+.kart-card{
+    display:flex;
+    align-items:flex-start;
+    gap:11px;
+    min-height:94px;
+    padding:13px;
+    border:1px solid rgba(255,255,255,.13);
+    border-radius:12px;
+    background:rgba(17,26,37,.88);
+    color:inherit;
+    text-align:left;
+    cursor:pointer;
+    transition:border-color .2s ease,background .2s ease,transform .2s ease;
+}
+
+.kart-card:hover{
+    transform:translateY(-2px);
+}
+
+.kart-card.is-selected{
+    border-color:var(--kart-color);
+    background:color-mix(in srgb,var(--kart-color) 12%,#111a25);
+    box-shadow:0 0 0 1px color-mix(in srgb,var(--kart-color) 30%,transparent);
+}
+
+.kart-swatch{
+    flex:none;
+    width:15px;
+    height:15px;
+    margin-top:2px;
+    border:2px solid rgba(255,255,255,.8);
+    border-radius:50%;
+    background:var(--kart-color);
+    box-shadow:0 0 14px color-mix(in srgb,var(--kart-color) 45%,transparent);
+}
+
+.kart-card-copy{
+    min-width:0;
+}
+
+.kart-name{
+    display:block;
+    margin:0 0 7px;
+    color:#f4f7fb;
+    font-size:14px;
+    font-weight:800;
+}
+
+.kart-ability{
+    display:block;
+    color:#9eacba;
+    font-size:10px;
+    line-height:1.55;
+    word-break:keep-all;
+}
+
+.start-button{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    width:100%;
+    min-height:58px;
+    margin-top:16px;
+    border:0;
+    border-radius:12px;
+    background:#59f4c5;
+    color:#071411;
+    font:800 15px Arial,"Malgun Gothic",sans-serif;
+    letter-spacing:.04em;
+    cursor:pointer;
+    box-shadow:0 10px 30px rgba(36,227,174,.17);
+    transition:background .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+
+.start-button:hover{
+    transform:translateY(-2px);
+    background:#7cf8d1;
+    box-shadow:0 14px 36px rgba(36,227,174,.28);
+}
+
+.start-arrow{
+    font-size:20px;
+    line-height:1;
+}
+
+.menu-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-top:clamp(30px,5vh,52px);
+    padding-top:18px;
+    border-top:1px solid rgba(255,255,255,.1);
+    color:#788797;
+    font-size:11px;
+}
+
+.controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+}
+
+.control-hint{
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+
+kbd{
+    min-width:22px;
+    padding:4px 6px;
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:5px;
+    background:rgba(255,255,255,.06);
+    color:#d5dee8;
+    font:700 10px Arial,sans-serif;
+    text-align:center;
+}
+
+@media(max-width:760px){
+    .menu-screen{
+        place-items:start center;
+        padding:24px;
+    }
+
+    .menu-header{
+        margin-bottom:34px;
+    }
+
+    .menu-content{
+        grid-template-columns:1fr;
+        gap:28px;
+    }
+
+    .menu-copy h1{
+        font-size:clamp(40px,10vw,62px);
+    }
+
+    .menu-description{
+        margin-top:14px;
+    }
+
+    .race-summary{
+        margin-top:20px;
+    }
+
+    .map-art{
+        height:150px;
+    }
+
+    .kart-list{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+
+    .menu-footer{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+}
+
+@media(max-width:420px){
+    .menu-screen{
+        padding:18px;
+    }
+
+    .menu-status{
+        padding:8px 10px;
+        font-size:9px;
+    }
+
+    .brand{
+        font-size:12px;
+    }
+
+    .map-list{
+        grid-template-columns:1fr;
+    }
+
+    .map-name{
+        font-size:19px;
+    }
+
+    .kart-list{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .kart-card{
+        min-height:104px;
+        padding:11px 9px;
+        gap:8px;
+    }
+
+    .kart-name{
+        font-size:13px;
+    }
+
+    .controls{
+        gap:9px 12px;
+    }
 }
 </style>
 </head>
@@ -21,13 +558,340 @@ canvas{
 
 <canvas id="game"></canvas>
 
+<main class="menu-screen" id="mainMenu">
+    <div class="menu-shell">
+        <header class="menu-header">
+            <div class="brand">
+                <span class="brand-mark">🏁</span>
+                <span>KART RACER</span>
+            </div>
+            <div class="menu-status"><span class="status-dot"></span> ARCADE MODE</div>
+        </header>
+
+        <section class="menu-content">
+            <div class="menu-copy">
+                <p class="eyebrow">READY, SET, RACE</p>
+                <h1>질주할 준비,<br><span>되셨나요?</span></h1>
+                <p class="menu-description">코너를 공략하고 드리프트 부스터를 모아 3랩 레이스를 완주하세요.</p>
+                <div class="race-summary">
+                    <div class="summary-item">
+                        <span class="summary-value">03</span>
+                        <span class="summary-label">LAPS</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-value">04</span>
+                        <span class="summary-label">AVAILABLE TRACKS</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-value">⏱</span>
+                        <span class="summary-label">TIME ATTACK</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="map-section">
+                <div class="section-heading">
+                    <span>맵 선택</span>
+                    <span class="map-count">04 TRACKS</span>
+                </div>
+                <div class="map-list">
+                    <button class="map-card is-selected" id="normalMapCard" data-map-id="normal" type="button" aria-pressed="true">
+                        <div class="map-art">
+                            <span class="map-tag">AVAILABLE NOW</span>
+                            <span class="map-selected-mark">✓</span>
+                            <svg viewBox="0 0 250 210" role="img" aria-label="빌리지 승리의 질주 트랙 미리보기">
+                                <path id="normalPreviewOutline" fill="none" stroke="#07110f" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="normalPreviewRoad" fill="none" stroke="#53616a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="normalPreviewCenter" fill="none" stroke="#59f4c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+                            </svg>
+                        </div>
+                        <div class="map-details">
+                            <div>
+                                <h2 class="map-name">빌리지 승리의 질주</h2>
+                                <p class="map-subtitle">VILLAGE · NORMAL CIRCUIT</p>
+                            </div>
+                            <span class="map-difficulty">NORMAL</span>
+                        </div>
+                    </button>
+                    <button class="map-card" id="hardMapCard" data-map-id="hard" type="button" aria-pressed="false">
+                        <div class="map-art">
+                            <span class="map-tag">2 SHORTCUTS</span>
+                            <span class="map-selected-mark">✓</span>
+                            <svg viewBox="0 0 250 210" role="img" aria-label="빌리지 운명의 지름길 트랙 미리보기">
+                                <path id="hardPreviewOutline" fill="none" stroke="#07110f" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="hardPreviewRoad" fill="none" stroke="#53616a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="hardPreviewCenter" fill="none" stroke="#59f4c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+                                <path id="hardPreviewShortcutOutline" fill="none" stroke="#07110f" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="hardPreviewShortcutRoad" fill="none" stroke="#53616a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="hardPreviewShortcutCenter" fill="none" stroke="#ffc66d" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="map-details">
+                            <div>
+                                <h2 class="map-name">빌리지 운명의 지름길</h2>
+                                <p class="map-subtitle">VILLAGE · 2 SHORTCUTS</p>
+                            </div>
+                            <span class="map-difficulty">HARD</span>
+                        </div>
+                    </button>
+                    <button class="map-card" id="desertMapCard" data-map-id="desert" type="button" aria-pressed="false">
+                        <div class="map-art">
+                            <span class="map-tag">DESERT · 1 SHORTCUT</span>
+                            <span class="map-selected-mark">✓</span>
+                            <svg viewBox="0 0 250 210" role="img" aria-label="사막 가파른 피라미드 트랙 미리보기">
+                                <path id="desertPreviewOutline" fill="none" stroke="#07110f" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="desertPreviewRoad" fill="none" stroke="#53616a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="desertPreviewCenter" fill="none" stroke="#59f4c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+                                <path id="desertPreviewShortcutOutline" fill="none" stroke="#07110f" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="desertPreviewShortcutRoad" fill="none" stroke="#53616a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="desertPreviewShortcutCenter" fill="none" stroke="#ffc66d" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="desertBarrierPreview" fill="none" stroke="#eafcff" stroke-width="5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="map-details">
+                            <div>
+                                <h2 class="map-name">사막 가파른 피라미드</h2>
+                                <p class="map-subtitle">DESERT · TECHNICAL SWITCHBACKS</p>
+                            </div>
+                            <span class="map-difficulty">HARD</span>
+                        </div>
+                    </button>
+                    <button class="map-card" id="iceMapCard" data-map-id="ice" type="button" aria-pressed="false">
+                        <div class="map-art">
+                            <span class="map-tag">3 SHORTCUTS · VERY HARD</span>
+                            <span class="map-selected-mark">✓</span>
+                            <svg viewBox="0 0 250 210" role="img" aria-label="아이스 아찔한 빙산여행 트랙 미리보기">
+                                <path id="icePreviewOutline" fill="none" stroke="#07110f" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="icePreviewRoad" fill="none" stroke="#53616a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="icePreviewCenter" fill="none" stroke="#59f4c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+                                <path id="icePreviewShortcutOutline" fill="none" stroke="#07110f" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="icePreviewShortcutRoad" fill="none" stroke="#53616a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="icePreviewShortcutCenter" fill="none" stroke="#8feaff" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="map-details">
+                            <div>
+                                <h2 class="map-name">아이스 아찔한 빙산여행</h2>
+                                <p class="map-subtitle">ICE · 3 SHORTCUTS</p>
+                            </div>
+                            <span class="map-difficulty">VERY HARD</span>
+                        </div>
+                    </button>
+                </div>
+                <div class="difficulty-path" aria-label="난이도 순서">
+                    <span>DIFFICULTY</span>
+                    <strong>NORMAL <i>→</i> HARD <i>→</i> VERY HARD</strong>
+                </div>
+                <button class="start-button" id="startButton" type="button">
+                    <span>레이스 시작</span>
+                    <span class="start-arrow">→</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="kart-section" aria-labelledby="kartHeading">
+            <div class="section-heading">
+                <span id="kartHeading">카트 선택</span>
+                <span class="map-count" id="selectedKartLabel">COTTON · 기본 카트</span>
+            </div>
+            <div class="kart-list">
+                <button class="kart-card is-selected" type="button" data-kart-id="cotton" aria-pressed="true" style="--kart-color:#36c978">
+                    <span class="kart-swatch"></span>
+                    <span class="kart-card-copy"><span class="kart-name">코튼</span><span class="kart-ability">초록색 · 기본 카트</span></span>
+                </button>
+                <button class="kart-card" type="button" data-kart-id="burst" aria-pressed="false" style="--kart-color:#54d9f4">
+                    <span class="kart-swatch"></span>
+                    <span class="kart-card-copy"><span class="kart-name">버스트</span><span class="kart-ability">최고 속도 +1km/h · 차체 확대</span></span>
+                </button>
+                <button class="kart-card" type="button" data-kart-id="solid" aria-pressed="false" style="--kart-color:#aeb8c2">
+                    <span class="kart-swatch"></span>
+                    <span class="kart-card-copy"><span class="kart-name">솔리드</span><span class="kart-ability">잔디 속도 30km/h · 차체 확대</span></span>
+                </button>
+                <button class="kart-card" type="button" data-kart-id="marathon" aria-pressed="false" style="--kart-color:#ff4d55">
+                    <span class="kart-swatch"></span>
+                    <span class="kart-card-copy"><span class="kart-name">마라톤</span><span class="kart-ability">부스터 +0.5초 · 충전량 80%</span></span>
+                </button>
+                <button class="kart-card" type="button" data-kart-id="saber" aria-pressed="false" style="--kart-color:#3488ff">
+                    <span class="kart-swatch"></span>
+                    <span class="kart-card-copy"><span class="kart-name">세이버</span><span class="kart-ability">드리프트 감속 완화 · 잔디 8km/h</span></span>
+                </button>
+                <button class="kart-card" type="button" data-kart-id="bike" aria-pressed="false" style="--kart-color:#ffd33d">
+                    <span class="kart-swatch"></span>
+                    <span class="kart-card-copy"><span class="kart-name">바이크</span><span class="kart-ability">오토바이 · 충전량 120% · 3칸 · 부스터 -1초</span></span>
+                </button>
+            </div>
+        </section>
+
+        <footer class="menu-footer">
+            <span>조작 방법</span>
+            <div class="controls">
+                <span class="control-hint"><kbd>↑</kbd> 가속</span>
+                <span class="control-hint"><kbd>←</kbd><kbd>→</kbd> 방향</span>
+                <span class="control-hint"><kbd>SHIFT</kbd> + 방향 드리프트</span>
+                <span class="control-hint"><kbd>CTRL</kbd> 부스터</span>
+            </div>
+        </footer>
+    </div>
+</main>
+
 <script>
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
+const mainMenu = document.getElementById("mainMenu");
+const normalMapCard = document.getElementById("normalMapCard");
+const hardMapCard = document.getElementById("hardMapCard");
+const desertMapCard = document.getElementById("desertMapCard");
+const iceMapCard = document.getElementById("iceMapCard");
+const mapCards = [normalMapCard,hardMapCard,desertMapCard,iceMapCard];
+const startButton = document.getElementById("startButton");
+const kartCards = [...document.querySelectorAll(".kart-card")];
+const selectedKartLabel = document.getElementById("selectedKartLabel");
+const karts = [
+  {
+    id:"cotton",
+    name:"코튼",
+    color:"#36c978",
+    baseMaxSpeed:3.5,
+    scale:1,
+    grassSpeedLimit:10,
+    driftDecelerationMultiplier:1,
+    boostChargeMultiplier:1,
+    boostSlots:2,
+    boostDuration:300,
+    bike:false
+  },
+  {
+    id:"burst",
+    name:"버스트",
+    color:"#54d9f4",
+    baseMaxSpeed:3.5+1/30,
+    scale:1.08,
+    grassSpeedLimit:10,
+    driftDecelerationMultiplier:1,
+    boostChargeMultiplier:1,
+    boostSlots:2,
+    boostDuration:300,
+    bike:false
+  },
+  {
+    id:"solid",
+    name:"솔리드",
+    color:"#aeb8c2",
+    baseMaxSpeed:3.5,
+    scale:1.08,
+    grassSpeedLimit:30,
+    driftDecelerationMultiplier:1,
+    boostChargeMultiplier:1,
+    boostSlots:2,
+    boostDuration:300,
+    bike:false
+  },
+  {
+    id:"marathon",
+    name:"마라톤",
+    color:"#ff4d55",
+    baseMaxSpeed:3.5,
+    scale:1,
+    grassSpeedLimit:10,
+    driftDecelerationMultiplier:1,
+    boostChargeMultiplier:.8,
+    boostSlots:2,
+    boostDuration:330,
+    bike:false
+  },
+  {
+    id:"saber",
+    name:"세이버",
+    color:"#3488ff",
+    baseMaxSpeed:3.5,
+    scale:1,
+    grassSpeedLimit:8,
+    driftDecelerationMultiplier:.65,
+    boostChargeMultiplier:1,
+    boostSlots:2,
+    boostDuration:300,
+    bike:false
+  },
+  {
+    id:"bike",
+    name:"바이크",
+    color:"#ffd33d",
+    baseMaxSpeed:3.5,
+    scale:1,
+    grassSpeedLimit:10,
+    driftDecelerationMultiplier:1,
+    boostChargeMultiplier:1.2,
+    boostSlots:3,
+    boostDuration:240,
+    bike:true
+  }
+];
+let selectedKart = karts[0];
+const mapPreviewLines = {
+  normal:[
+    document.getElementById("normalPreviewOutline"),
+    document.getElementById("normalPreviewRoad"),
+    document.getElementById("normalPreviewCenter")
+  ],
+  hard:[
+    document.getElementById("hardPreviewOutline"),
+    document.getElementById("hardPreviewRoad"),
+    document.getElementById("hardPreviewCenter")
+  ],
+  desert:[
+    document.getElementById("desertPreviewOutline"),
+    document.getElementById("desertPreviewRoad"),
+    document.getElementById("desertPreviewCenter")
+  ],
+  ice:[
+    document.getElementById("icePreviewOutline"),
+    document.getElementById("icePreviewRoad"),
+    document.getElementById("icePreviewCenter")
+  ]
+};
+const mapPreviewShortcutLines = {
+  normal:[],
+  hard:[
+    document.getElementById("hardPreviewShortcutOutline"),
+    document.getElementById("hardPreviewShortcutRoad"),
+    document.getElementById("hardPreviewShortcutCenter")
+  ],
+  desert:[
+    document.getElementById("desertPreviewShortcutOutline"),
+    document.getElementById("desertPreviewShortcutRoad"),
+    document.getElementById("desertPreviewShortcutCenter")
+  ],
+  ice:[
+    document.getElementById("icePreviewShortcutOutline"),
+    document.getElementById("icePreviewShortcutRoad"),
+    document.getElementById("icePreviewShortcutCenter")
+  ]
+};
+const mapPreviewBarrierLines = {
+  normal:[],
+  hard:[],
+  desert:[document.getElementById("desertBarrierPreview")],
+  ice:[]
+};
 
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
+
+normalMapCard.addEventListener("click",()=>selectMap("normal"));
+hardMapCard.addEventListener("click",()=>selectMap("hard"));
+desertMapCard.addEventListener("click",()=>selectMap("desert"));
+iceMapCard.addEventListener("click",()=>selectMap("ice"));
+for(const card of kartCards){
+  card.addEventListener("click",()=>selectKart(card.dataset.kartId));
+}
+
+startButton.addEventListener("click",()=>{
+  mainMenu.classList.add("is-hidden");
+  document.body.classList.add("race-active");
+  menuVisible=false;
+  restartRace();
+});
 
 const keys={};
 
@@ -39,9 +903,14 @@ document.addEventListener("keyup",e=>{
     keys[e.key]=false;
 });
 
-const TRACK_WIDTH = 260;
+let TRACK_WIDTH = 260;
+const START_X = 350;
+const START_Y = 1650;
+const TOP_CHECKPOINT_Y = 700;
+const RIGHT_CHECKPOINT_X = 2200;
+const BOTTOM_CHECKPOINT_Y = 2200;
 
-const track = [
+const normalTrack = [
 
 {x:700,y:2400}, // 스타트
 
@@ -95,9 +964,402 @@ const track = [
 
 ];
 
+const hardTrack = [
+  {x:700,y:2400},
+  {x:350,y:1650},
+  {x:300,y:1200},
+  {x:600,y:850},
+  {x:350,y:500},
+  {x:650,y:200},
+  {x:1000,y:450},
+  {x:1350,y:200},
+  {x:1700,y:450},
+  {x:2050,y:200},
+  {x:2350,y:350},
+  {x:2900,y:250},
+  {x:3150,y:800},
+  {x:2900,y:1450},
+  {x:2350,y:1350},
+  {x:2650,y:1750},
+  {x:2950,y:2050},
+  {x:2700,y:2400},
+  {x:2350,y:2200},
+  {x:2000,y:2550},
+  {x:1650,y:3000},
+  {x:1300,y:2550},
+  {x:950,y:2700},
+  {x:700,y:2400}
+];
+
+const hardShortcuts = [
+  [
+    {x:2350,y:350},
+    {x:2350,y:1350}
+  ],
+  [
+    {x:2000,y:2550},
+    {x:1300,y:2550}
+  ]
+];
+
+const desertTrack = [
+  {x:700,y:2400},
+  {x:350,y:1650},
+  {x:300,y:1200},
+  {x:650,y:850},
+  {x:350,y:550},
+  {x:600,y:250},
+  {x:1000,y:450},
+  {x:750,y:800},
+  {x:1150,y:1050},
+  {x:1500,y:750},
+  {x:1850,y:1050},
+  {x:2200,y:700},
+  {x:2600,y:900},
+  {x:2350,y:1250},
+  {x:2750,y:1700},
+  {x:3150,y:1250},
+  {x:3200,y:1750},
+  {x:2850,y:2050},
+  {x:3100,y:2350},
+  {x:2750,y:2800},
+  {x:2400,y:2500},
+  {x:2050,y:2800},
+  {x:1700,y:2500},
+  {x:1350,y:2800},
+  {x:1000,y:2500},
+  {x:700,y:2400}
+];
+
+const desertShortcuts = [
+  [
+    {x:2350,y:1250},
+    {x:3150,y:1250}
+  ]
+];
+
+const desertBarriers = [
+  [
+    {x:690,y:587},
+    {x:807,y:1120}
+  ]
+];
+
+const iceTrack = [
+  {x:700,y:2400},
+  {x:350,y:1650},
+  {x:150,y:1300},
+  {x:450,y:1050},
+  {x:150,y:800},
+  {x:100,y:500},
+  {x:200,y:200},
+  {x:600,y:0},
+  {x:1000,y:150},
+  {x:1250,y:450},
+  {x:900,y:700},
+  {x:1100,y:950},
+  {x:800,y:1250},
+  {x:1150,y:1500},
+  {x:1500,y:1250},
+  {x:1300,y:950},
+  {x:1650,y:700},
+  {x:1950,y:950},
+  {x:1750,y:1250},
+  {x:2100,y:1500},
+  {x:2450,y:1200},
+  {x:2500,y:900},
+  {x:2500,y:500},
+  {x:2900,y:250},
+  {x:3250,y:550},
+  {x:3400,y:850},
+  {x:3300,y:1150},
+  {x:3050,y:1450},
+  {x:3350,y:1750},
+  {x:3050,y:2050},
+  {x:3300,y:2350},
+  {x:2950,y:2600},
+  {x:2650,y:2350},
+  {x:2400,y:2500},
+  {x:2700,y:2900},
+  {x:2400,y:3300},
+  {x:2100,y:2900},
+  {x:1800,y:3200},
+  {x:1500,y:2850},
+  {x:1200,y:3200},
+  {x:900,y:2900},
+  {x:700,y:2400}
+];
+
+const iceShortcuts = [
+  [
+    {x:150,y:1300},
+    {x:150,y:800}
+  ],
+  [
+    {x:200,y:200},
+    {x:900,y:700}
+  ],
+  [
+    {x:2400,y:2500},
+    {x:2100,y:2900}
+  ]
+];
+
+const villageTheme = {
+  terrain:"#5ca85c",
+  object:"#1f6d1f",
+  road:"#666",
+  roadEdge:"#fff",
+  center:"#ffd800",
+  shortcut:"#ffc66d",
+  previewOutline:"#07110f",
+  previewRoad:"#53616a",
+  previewCenter:"#59f4c5",
+  previewGlow:"rgba(24,104,75,.22)",
+  previewLight:"#172430",
+  previewDark:"#101820"
+};
+
+const desertTheme = {
+  terrain:"#d6b66e",
+  object:"#8b6031",
+  road:"#75634b",
+  roadEdge:"#f4e1b5",
+  center:"#f3d48d",
+  shortcut:"#bd7935",
+  previewOutline:"#493821",
+  previewRoad:"#8a7658",
+  previewCenter:"#f1d8a4",
+  previewGlow:"rgba(226,176,83,.28)",
+  previewLight:"#4a3b25",
+  previewDark:"#2b2115"
+};
+
+const iceTheme = {
+  terrain:"#c8e5ee",
+  object:"#56899c",
+  road:"#617987",
+  roadEdge:"#eefcff",
+  center:"#b9f1fb",
+  shortcut:"#58c8e8",
+  previewOutline:"#10232b",
+  previewRoad:"#718d9a",
+  previewCenter:"#c3f5ff",
+  previewGlow:"rgba(113,216,239,.28)",
+  previewLight:"#1e3945",
+  previewDark:"#0d1b22"
+};
+
+const maps = [
+  {
+    id:"normal",
+    name:"빌리지 승리의 질주",
+    difficulty:"NORMAL",
+    trackWidth:260,
+    track:normalTrack,
+    shortcuts:[],
+    theme:villageTheme
+  },
+  {
+    id:"hard",
+    name:"빌리지 운명의 지름길",
+    difficulty:"HARD",
+    trackWidth:150,
+    track:hardTrack,
+    shortcuts:hardShortcuts,
+    theme:villageTheme
+  },
+  {
+    id:"desert",
+    name:"사막 가파른 피라미드",
+    difficulty:"HARD",
+    trackWidth:140,
+    track:desertTrack,
+    shortcuts:desertShortcuts,
+    barriers:desertBarriers,
+    theme:desertTheme
+  },
+  {
+    id:"ice",
+    name:"아이스 아찔한 빙산여행",
+    difficulty:"VERY HARD",
+    trackWidth:100,
+    track:iceTrack,
+    shortcuts:iceShortcuts,
+    theme:iceTheme
+  }
+];
+
+let selectedMap = maps[0];
+let track = selectedMap.track;
+let shortcuts = selectedMap.shortcuts;
+TRACK_WIDTH = selectedMap.trackWidth;
+canvas.style.backgroundColor = selectedMap.theme.terrain;
+
+function getMapRoads(map){
+  return [map.track,...map.shortcuts];
+}
+
+function getTrackMapTransform(map,width,height,padding){
+
+ const points=getMapRoads(map).flat();
+ const minX=Math.min(...points.map(p=>p.x))-map.trackWidth;
+ const maxX=Math.max(...points.map(p=>p.x))+map.trackWidth;
+ const minY=Math.min(...points.map(p=>p.y))-map.trackWidth;
+ const maxY=Math.max(...points.map(p=>p.y))+map.trackWidth;
+ const scale=Math.min(
+   (width-padding*2)/(maxX-minX),
+   (height-padding*2)/(maxY-minY)
+ );
+ const offsetX=(width-(maxX-minX)*scale)/2-minX*scale;
+ const offsetY=(height-(maxY-minY)*scale)/2-minY*scale;
+
+ return {
+   scale,
+   x:value=>offsetX+value*scale,
+   y:value=>offsetY+value*scale
+ };
+}
+
+function getFinishLineGeometry(){
+
+ let closestDistance=Infinity;
+ let geometry;
+
+ for(let i=0;i<track.length-1;i++){
+   const p1=track[i];
+   const p2=track[i+1];
+   const dx=p2.x-p1.x;
+   const dy=p2.y-p1.y;
+   const length=Math.hypot(dx,dy);
+   const projection=Math.max(0,Math.min(1,
+     ((START_X-p1.x)*dx+(START_Y-p1.y)*dy)/(length*length)
+   ));
+   const x=p1.x+projection*dx;
+   const y=p1.y+projection*dy;
+   const distance=Math.hypot(START_X-x,START_Y-y);
+
+   if(distance<closestDistance){
+     closestDistance=distance;
+     geometry={
+       x,
+       y,
+       tangentX:dx/length,
+       tangentY:dy/length
+     };
+   }
+ }
+
+ return geometry;
+}
+
+let finishLine = getFinishLineGeometry();
+
+function selectMap(mapId){
+
+ const map=maps.find(entry=>entry.id===mapId);
+ if(!map){
+   throw new Error("Unknown map: "+mapId);
+ }
+
+ selectedMap=map;
+ track=map.track;
+ shortcuts=map.shortcuts;
+ TRACK_WIDTH=map.trackWidth;
+ canvas.style.backgroundColor=map.theme.terrain;
+ finishLine=getFinishLineGeometry();
+
+ for(const card of mapCards){
+   const isSelected=card.getAttribute("data-map-id")===map.id;
+   card.classList.toggle("is-selected",isSelected);
+   card.setAttribute("aria-pressed",String(isSelected));
+ }
+}
+
+function selectKart(kartId){
+
+ const kart=karts.find(entry=>entry.id===kartId);
+ if(!kart){
+   throw new Error("Unknown kart: "+kartId);
+ }
+
+ selectedKart=kart;
+ selectedKartLabel.textContent=kart.name.toUpperCase()+" · "+kartCards.find(card=>
+   card.dataset.kartId===kart.id
+ ).querySelector(".kart-ability").textContent;
+
+ for(const card of kartCards){
+   const isSelected=card.dataset.kartId===kart.id;
+   card.classList.toggle("is-selected",isSelected);
+   card.setAttribute("aria-pressed",String(isSelected));
+ }
+}
+
+function drawMapPreview(map){
+
+ const transform=getTrackMapTransform(map,250,210,8);
+ const card=mapCards.find(entry=>entry.getAttribute("data-map-id")===map.id);
+ const mapArt=card.querySelector(".map-art");
+ const roadStrokeWidth=map.trackWidth*2*transform.scale;
+ const outlineStrokeWidth=roadStrokeWidth+Math.max(3,roadStrokeWidth*.3);
+ const centerStrokeWidth=Math.max(1.25,roadStrokeWidth*.075);
+ mapArt.style.setProperty("--map-art-glow",map.theme.previewGlow);
+ mapArt.style.setProperty("--map-art-light",map.theme.previewLight);
+ mapArt.style.setProperty("--map-art-dark",map.theme.previewDark);
+ for(const lines of [
+   mapPreviewLines[map.id],
+   mapPreviewShortcutLines[map.id]
+ ]){
+   if(lines.length===0) continue;
+   lines[0].setAttribute("stroke-width",outlineStrokeWidth.toFixed(2));
+   lines[1].setAttribute("stroke-width",roadStrokeWidth.toFixed(2));
+   lines[2].setAttribute("stroke-width",centerStrokeWidth.toFixed(2));
+ }
+ const makePathData=sections=>sections.map(section=>
+   "M "+section.map(point=>
+     transform.x(point.x).toFixed(2)+","+
+     transform.y(point.y).toFixed(2)
+   ).join(" L ")
+ ).join(" ");
+ const mainPath=makePathData([map.track]);
+ const shortcutPath=makePathData(map.shortcuts);
+ const barrierPath=makePathData(map.barriers || []);
+ const mainColors=[
+   map.theme.previewOutline,
+   map.theme.previewRoad,
+   map.theme.previewCenter
+ ];
+ const shortcutColors=[
+   map.theme.previewOutline,
+   map.theme.previewRoad,
+   map.theme.shortcut
+ ];
+
+ for(let i=0;i<mapPreviewLines[map.id].length;i++){
+   const line=mapPreviewLines[map.id][i];
+   line.setAttribute("d",mainPath);
+   line.setAttribute("stroke",mainColors[i]);
+ }
+
+ for(let i=0;i<mapPreviewShortcutLines[map.id].length;i++){
+   const line=mapPreviewShortcutLines[map.id][i];
+   line.setAttribute("d",shortcutPath);
+   line.setAttribute("stroke",shortcutColors[i]);
+ }
+
+ for(const line of mapPreviewBarrierLines[map.id]){
+   line.setAttribute("d",barrierPath);
+   line.setAttribute("stroke-width",Math.max(3,roadStrokeWidth*.3).toFixed(2));
+ }
+}
+
+for(const map of maps){
+  drawMapPreview(map);
+}
+
 const car={
-x:350,
-y:1650,
+x:START_X,
+y:START_Y,
 
 angle:-2.3,
 velocityAngle:-2.3,
@@ -107,13 +1369,134 @@ speed:0,
 maxSpeed:3.5,
 
 boost:0,
+boostItems:0,
 boosting:false,
 boostTimer:0
 };
 let smoke=[];
-let startTime = Date.now();
+const TOTAL_LAPS = 3;
+const COUNTDOWN_DURATION = 3000;
+const BOOST_CHARGE_RATE = 0.3;
+const DRIFT_DECELERATION_SCALE = 2.33;
+const FINISH_BUTTON_HEIGHT = 56;
+const FINISH_BUTTON_GAP = 12;
+const FINISH_BUTTON_MARGIN = 20;
+let countdownStartTime = 0;
+let menuVisible = true;
+let raceStarted = false;
+let startTime = 0;
+let finishTime = 0;
 let finished = false;
-let passedTop = false;
+let routeStage = 0;
+let currentLap = 1;
+let hoveredFinishButton = null;
+let boostKeyWasDown = false;
+
+function getFinishButtonBounds(){
+
+ const width=Math.min(
+   190,
+   (canvas.width-FINISH_BUTTON_MARGIN*2-FINISH_BUTTON_GAP)/2
+ );
+ const y=Math.max(
+   FINISH_BUTTON_MARGIN,
+   canvas.height-FINISH_BUTTON_HEIGHT-FINISH_BUTTON_MARGIN
+ );
+ const retryButton={
+   action:"retry",
+   label:"다시 시도",
+   x:FINISH_BUTTON_MARGIN,
+   y,
+   width,
+   height:FINISH_BUTTON_HEIGHT
+ };
+
+ return [
+   retryButton,
+   {
+     action:"menu",
+     label:"메인 메뉴",
+     x:retryButton.x+retryButton.width+FINISH_BUTTON_GAP,
+     y,
+     width,
+     height:FINISH_BUTTON_HEIGHT
+   }
+ ];
+}
+
+function getFinishButtonAt(x,y){
+
+ return getFinishButtonBounds().find(button=>
+   x>=button.x &&
+   x<=button.x+button.width &&
+   y>=button.y &&
+   y<=button.y+button.height
+ ) || null;
+}
+
+function restartRace(){
+
+ car.x=START_X;
+ car.y=START_Y;
+ car.angle=-2.3;
+ car.velocityAngle=-2.3;
+ car.speed=0;
+ car.maxSpeed=selectedKart.baseMaxSpeed;
+ car.boost=0;
+ car.boostItems=0;
+ car.boosting=false;
+ car.boostTimer=0;
+ smoke=[];
+ currentLap=1;
+ routeStage=0;
+ finished=false;
+ finishTime=0;
+ startTime=0;
+ raceStarted=false;
+ countdownStartTime=Date.now();
+ hoveredFinishButton=null;
+ boostKeyWasDown=false;
+ canvas.style.cursor="default";
+
+ for(const key in keys){
+   keys[key]=false;
+ }
+}
+
+canvas.addEventListener("click",event=>{
+ if(menuVisible){
+   return;
+ }
+
+ const rect=canvas.getBoundingClientRect();
+ const x=(event.clientX-rect.left)*canvas.width/rect.width;
+ const y=(event.clientY-rect.top)*canvas.height/rect.height;
+ const button=getFinishButtonAt(x,y);
+
+ if(button && button.action==="retry"){
+   restartRace();
+ }else if(button && button.action==="menu"){
+   mainMenu.classList.remove("is-hidden");
+   document.body.classList.remove("race-active");
+   menuVisible=true;
+   restartRace();
+ }
+});
+
+canvas.addEventListener("mousemove",event=>{
+ if(menuVisible){
+   hoveredFinishButton=null;
+   canvas.style.cursor="default";
+   return;
+ }
+
+ const rect=canvas.getBoundingClientRect();
+ const x=(event.clientX-rect.left)*canvas.width/rect.width;
+ const y=(event.clientY-rect.top)*canvas.height/rect.height;
+ const button=getFinishButtonAt(x,y);
+ hoveredFinishButton=button ? button.action : null;
+ canvas.style.cursor=button ? "pointer" : "default";
+});
 
 function dist(x1,y1,x2,y2){
  return Math.hypot(x2-x1,y2-y1);
@@ -144,10 +1527,11 @@ function roadDistance(px,py){
 
  let min=999999;
 
- for(let i=0;i<track.length-1;i++){
+ for(const section of getMapRoads(selectedMap)){
+  for(let i=0;i<section.length-1;i++){
 
-   const p1=track[i];
-   const p2=track[i+1];
+   const p1=section[i];
+   const p2=section[i+1];
 
    const d=
    pointLineDistance(
@@ -157,16 +1541,50 @@ function roadDistance(px,py){
    );
 
    if(d<min) min=d;
+  }
  }
 
  return min;
 }
 
+function hitsBlockedRoute(px,py){
+
+ for(const section of selectedMap.barriers || []){
+ for(let i=0;i<section.length-1;i++){
+  const p1=section[i];
+  const p2=section[i+1];
+  const barrierDistance=pointLineDistance(
+    px,py,
+    p1.x,p1.y,
+    p2.x,p2.y
+  );
+
+  if(barrierDistance<=TRACK_WIDTH*.4){
+    return true;
+  }
+ }
+ }
+
+ return false;
+}
+
 function update(){
 
-  if(finished){
+  if(finished || menuVisible){
     return;
 }
+
+  if(!raceStarted){
+    if(Date.now()-countdownStartTime<COUNTDOWN_DURATION){
+      return;
+    }
+
+    raceStarted=true;
+    startTime=Date.now();
+  }
+
+  const previousX = car.x;
+  const previousY = car.y;
 
  const drifting=keys["Shift"];
 
@@ -190,30 +1608,45 @@ function update(){
  if(turnSpeed<0)
    turnSpeed=0;
 
- if(keys["ArrowLeft"])
-   car.angle-=0.012*turnSpeed;
-
- if(keys["ArrowRight"])
-   car.angle+=0.012*turnSpeed;
+ const steeringDirection=
+   (keys["ArrowRight"] ? 1 : 0) -
+   (keys["ArrowLeft"] ? 1 : 0);
+ const steeringAngle=steeringDirection*0.012*turnSpeed;
+ car.angle+=steeringAngle;
 
  if(drifting){
 
-   if(keys["ArrowLeft"])
-      car.angle-=0.004;
-
-   if(keys["ArrowRight"])
-      car.angle+=0.004;
+   const driftSteeringAngle=steeringDirection*0.012;
+   car.angle+=driftSteeringAngle;
 
    car.velocityAngle +=
    (car.angle-car.velocityAngle)
-   *0.18;
+   *(steeringDirection===0 ? 0.18 : 0.12);
 
-   car.speed*=0.996;
+   const driftDeceleration=
+     (Math.abs(steeringAngle)+Math.abs(driftSteeringAngle))*
+     DRIFT_DECELERATION_SCALE*
+     selectedKart.driftDecelerationMultiplier;
 
-   car.boost += Math.max(car.speed,1) * 0.1;
+   if(car.speed>0){
+     car.speed=Math.max(0,car.speed-driftDeceleration);
+   }else if(car.speed<0){
+     car.speed=Math.min(0,car.speed+driftDeceleration);
+   }
 
-   if(car.boost>100)
-      car.boost=100;
+   if(steeringDirection!==0){
+     car.boost +=
+       Math.max(car.speed,1) *
+       BOOST_CHARGE_RATE *
+       selectedKart.boostChargeMultiplier;
+   }
+
+   if(car.boost>=100){
+     car.boost=0;
+     if(car.boostItems<selectedKart.boostSlots){
+       car.boostItems++;
+     }
+   }
 
    if(car.speed>1){
 
@@ -232,30 +1665,28 @@ function update(){
    *0.35;
  }
 
- if(
-   (keys["Control"] ||
-    keys["ControlLeft"] ||
-    keys["ControlRight"])
-   &&
-   car.boost>=100 &&
-   !car.boosting
- ){
+ const boostKeyDown=
+   keys["Control"] ||
+   keys["ControlLeft"] ||
+   keys["ControlRight"];
 
-    car.boost=0;
+ if(boostKeyDown && !boostKeyWasDown && car.boostItems>0 && !car.boosting){
+    car.boostItems--;
     car.boosting=true;
-    car.boostTimer=300;
+    car.boostTimer=selectedKart.boostDuration;
  }
+ boostKeyWasDown=boostKeyDown;
 
  if(car.boosting){
 
-    car.maxSpeed=5;
+    car.maxSpeed=selectedKart.baseMaxSpeed+1.5;
 
     car.boostTimer--;
 
     if(car.boostTimer<=0){
 
        car.boosting=false;
-       car.maxSpeed=3.5;
+       car.maxSpeed=selectedKart.baseMaxSpeed;
     }
  }
 
@@ -267,6 +1698,12 @@ function update(){
  Math.sin(car.velocityAngle)
  *car.speed;
 
+ if(hitsBlockedRoute(car.x,car.y)){
+    car.x=previousX;
+    car.y=previousY;
+    car.speed=0;
+ }
+
  const d=
  roadDistance(
    car.x,
@@ -274,8 +1711,7 @@ function update(){
  );
 
  if(d>TRACK_WIDTH){
-
-    car.speed*=0.88;
+    car.speed=Math.min(car.speed,selectedKart.grassSpeedLimit/30);
  }
 
  smoke=smoke.filter(v=>v.life>0);
@@ -284,51 +1720,74 @@ function update(){
    v.life--;
  });
 
- // 맵 최상단 도달
+ if(routeStage === 0 && car.y < TOP_CHECKPOINT_Y){
+    routeStage = 1;
+ }
 
-if(car.y < 700){
-    passedTop = true;
+ if(routeStage === 1 && car.x > RIGHT_CHECKPOINT_X){
+    routeStage = 2;
+ }
+
+ if(routeStage === 2 && car.y > BOTTOM_CHECKPOINT_Y){
+    routeStage = 3;
+ }
+
+ const previousAlong =
+    (previousX-finishLine.x)*finishLine.tangentX +
+    (previousY-finishLine.y)*finishLine.tangentY;
+ const currentAlong =
+    (car.x-finishLine.x)*finishLine.tangentX +
+    (car.y-finishLine.y)*finishLine.tangentY;
+ const crossedFinishLine =
+    previousAlong < 0 &&
+    currentAlong >= 0;
+
+ if(
+    routeStage === 3 &&
+    crossedFinishLine
+ ){
+    const crossingRatio =
+      -previousAlong /
+      (currentAlong - previousAlong);
+    const crossingX =
+      previousX +
+      (car.x - previousX) * crossingRatio;
+    const crossingY =
+      previousY +
+      (car.y - previousY) * crossingRatio;
+    const acrossTrack =
+      (crossingX-finishLine.x)*(-finishLine.tangentY) +
+      (crossingY-finishLine.y)*finishLine.tangentX;
+
+    if(Math.abs(acrossTrack) <= TRACK_WIDTH){
+
+      if(currentLap===TOTAL_LAPS){
+        finished=true;
+        finishTime=(Date.now()-startTime)/1000;
+      }else{
+        currentLap++;
+        routeStage=0;
+      }
+    }
+}
 }
 
-// 출발지 근처 복귀
-
-if(
-    passedTop &&
-    !finished &&
-    Math.abs(car.x - 350) < 300 &&
-    Math.abs(car.y - 1650) < 180
-){
-
-    finished = true;
-
-    const clearTime =
-    ((Date.now()-startTime)/1000)
-    .toFixed(2);
-
-    alert(
-      "🏁 클리어!\n\n기록 : " +
-      clearTime +
-      "초"
-    );
-}
-}
-
-function drawTrack(){
+function drawRoadPath(points,isShortcut){
 
  ctx.lineCap="round";
  ctx.lineJoin="round";
 
- ctx.strokeStyle="#666";
+ ctx.strokeStyle=selectedMap.theme.road;
  ctx.lineWidth=TRACK_WIDTH*2;
 
  ctx.beginPath();
 
  ctx.moveTo(
- track[0].x,
- track[0].y
+ points[0].x,
+ points[0].y
  );
 
- for(const p of track){
+ for(const p of points){
 
    ctx.lineTo(
      p.x,
@@ -338,11 +1797,15 @@ function drawTrack(){
 
  ctx.stroke();
 
- ctx.strokeStyle="#fff";
+ ctx.strokeStyle=isShortcut
+   ? selectedMap.theme.shortcut
+   : selectedMap.theme.roadEdge;
  ctx.lineWidth=4;
  ctx.stroke();
 
- ctx.strokeStyle="#ffd800";
+ ctx.strokeStyle=isShortcut
+   ? selectedMap.theme.shortcut
+   : selectedMap.theme.center;
  ctx.lineWidth=2;
 
  ctx.setLineDash([20,20]);
@@ -351,7 +1814,70 @@ function drawTrack(){
 
  ctx.setLineDash([]);
 
- 
+}
+
+function drawTrack(){
+
+ drawRoadPath(track,false);
+
+ for(const shortcut of shortcuts){
+   drawRoadPath(shortcut,true);
+ }
+
+ for(const barrier of selectedMap.barriers || []){
+   ctx.save();
+   ctx.lineCap="round";
+   ctx.strokeStyle="#458da3";
+   ctx.lineWidth=22;
+   ctx.beginPath();
+   ctx.moveTo(barrier[0].x,barrier[0].y);
+   for(const point of barrier){
+     ctx.lineTo(point.x,point.y);
+   }
+   ctx.stroke();
+   ctx.strokeStyle="#eafcff";
+   ctx.lineWidth=8;
+   ctx.setLineDash([14,10]);
+   ctx.stroke();
+   ctx.restore();
+ }
+}
+
+function drawFinishLine(){
+
+ const tileSize = 20;
+ const tileCount = (TRACK_WIDTH * 2) / tileSize;
+
+ ctx.save();
+ ctx.translate(finishLine.x,finishLine.y);
+ ctx.rotate(Math.atan2(finishLine.tangentY,finishLine.tangentX));
+
+ for(let row=0;row<2;row++){
+   for(let column=0;column<tileCount;column++){
+     ctx.fillStyle =
+       (row + column) % 2 === 0
+       ? "#fff"
+       : "#111";
+
+     ctx.fillRect(
+       -tileSize + row * tileSize,
+       -TRACK_WIDTH + column * tileSize,
+       tileSize,
+       tileSize
+     );
+   }
+ }
+
+ ctx.strokeStyle="#fff";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(-tileSize,-TRACK_WIDTH);
+ ctx.lineTo(tileSize,-TRACK_WIDTH);
+ ctx.moveTo(-tileSize,TRACK_WIDTH);
+ ctx.lineTo(tileSize,TRACK_WIDTH);
+ ctx.stroke();
+
+ ctx.restore();
 }
 
 function drawTrees(){
@@ -370,7 +1896,7 @@ function drawTrees(){
      Math.PI*2
    );
 
-   ctx.fillStyle="#1f6d1f";
+   ctx.fillStyle=selectedMap.theme.object;
 
    ctx.fill();
  }
@@ -397,6 +1923,52 @@ function drawSmoke(){
   ctx.fill();
 
  });
+
+}
+
+function drawExhaustFlames(exhausts){
+
+ const time=Date.now()/55;
+
+ exhausts.forEach(([x,y],index)=>{
+   const flicker=Math.sin(time+index*2.4);
+   const length=18+flicker*4;
+   const width=3.2+Math.cos(time*1.4+index);
+
+   ctx.save();
+   ctx.translate(x,y);
+   ctx.shadowColor="#ff7425";
+   ctx.shadowBlur=10;
+
+   const outerGradient=ctx.createLinearGradient(2,0,-length,0);
+   outerGradient.addColorStop(0,"#fff8a8");
+   outerGradient.addColorStop(.28,"#ffd13c");
+   outerGradient.addColorStop(.68,"#ff7b1b");
+   outerGradient.addColorStop(1,"rgba(255,55,18,0)");
+   ctx.fillStyle=outerGradient;
+   ctx.beginPath();
+   ctx.moveTo(2,-width*.65);
+   ctx.lineTo(-length*.42,-width);
+   ctx.quadraticCurveTo(-length-2,0,-length*.42,width);
+   ctx.lineTo(2,width*.65);
+   ctx.closePath();
+   ctx.fill();
+
+   const coreLength=length*.58;
+   const coreGradient=ctx.createLinearGradient(1,0,-coreLength,0);
+   coreGradient.addColorStop(0,"#ffffff");
+   coreGradient.addColorStop(.5,"#fff2a1");
+   coreGradient.addColorStop(1,"rgba(255,177,30,0)");
+   ctx.fillStyle=coreGradient;
+   ctx.beginPath();
+   ctx.moveTo(1,-width*.3);
+   ctx.lineTo(-coreLength*.5,-width*.38);
+   ctx.quadraticCurveTo(-coreLength-1,0,-coreLength*.5,width*.38);
+   ctx.lineTo(1,width*.3);
+   ctx.closePath();
+   ctx.fill();
+   ctx.restore();
+ });
 }
 
 function drawCar(){
@@ -409,12 +1981,23 @@ function drawCar(){
     );
 
     ctx.rotate(car.angle);
+    ctx.scale(selectedKart.scale,selectedKart.scale);
 
-    // 차체
-    ctx.fillStyle =
-    car.boosting
-    ? "#00ffff"
-    : "#ff3b30";
+    if(selectedKart.bike){
+      drawBike();
+      ctx.restore();
+      return;
+    }
+
+    if(car.boosting){
+      drawExhaustFlames([[-21,-8],[-21,8]]);
+    }
+
+    ctx.fillStyle=selectedKart.color;
+    if(car.boosting){
+      ctx.shadowColor=selectedKart.color;
+      ctx.shadowBlur=14;
+    }
 
     ctx.beginPath();
 
@@ -428,6 +2011,7 @@ function drawCar(){
 
     ctx.closePath();
     ctx.fill();
+    ctx.shadowBlur=0;
 
     // 앞유리
     ctx.fillStyle="#87CEEB";
@@ -476,124 +2060,431 @@ function drawCar(){
     ctx.restore();
 }
 
+function drawBike(){
+
+    if(car.boosting){
+      drawExhaustFlames([[-18,4]]);
+    }
+
+    ctx.fillStyle="#15191d";
+    ctx.beginPath();
+    ctx.arc(-17,0,4.5,0,Math.PI*2);
+    ctx.arc(18,0,4.5,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle=selectedKart.color;
+    ctx.beginPath();
+    ctx.moveTo(22,0);
+    ctx.lineTo(13,-4);
+    ctx.lineTo(2,-3);
+    ctx.lineTo(-7,-6);
+    ctx.lineTo(-17,-3);
+    ctx.lineTo(-13,0);
+    ctx.lineTo(-17,3);
+    ctx.lineTo(-5,5);
+    ctx.lineTo(7,3);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle="#252a30";
+    ctx.fillRect(-10,-2,10,4);
+    ctx.fillStyle="#d8e6ee";
+    ctx.fillRect(12,-5,2,10);
+    ctx.fillStyle="#fff4a8";
+    ctx.beginPath();
+    ctx.arc(20,0,2,0,Math.PI*2);
+    ctx.fill();
+}
+
+function drawRoundedPanel(x,y,width,height,radius,fill,stroke){
+
+ ctx.beginPath();
+ ctx.moveTo(x+radius,y);
+ ctx.arcTo(x+width,y,x+width,y+height,radius);
+ ctx.arcTo(x+width,y+height,x,y+height,radius);
+ ctx.arcTo(x,y+height,x,y,radius);
+ ctx.arcTo(x,y,x+width,y,radius);
+ ctx.closePath();
+ ctx.fillStyle=fill;
+ ctx.fill();
+
+ if(stroke){
+   ctx.strokeStyle=stroke;
+   ctx.lineWidth=1;
+   ctx.stroke();
+ }
+}
+
 function drawHUD(){
 
- ctx.fillStyle="black";
- ctx.fillRect(20,20,220,22);
+ const panelX=16;
+ const panelY=16;
+ const panelWidth=Math.min(440,canvas.width-32);
+ const panelHeight=250;
+ const mutedText="rgba(225,237,248,.58)";
+ const whiteText="#f4f8fc";
+ const cyan="#28e7d2";
 
- ctx.fillStyle="#00ffff";
- ctx.fillRect(
-   20,
-   20,
-   car.boost*2.2,
-   22
+ ctx.save();
+ drawRoundedPanel(
+   panelX,panelY,panelWidth,panelHeight,18,
+   "rgba(7,15,27,.88)",
+   "rgba(206,231,247,.2)"
  );
 
- ctx.strokeStyle="#fff";
- ctx.strokeRect(
-   20,20,
-   220,22
+ ctx.fillStyle=cyan;
+ ctx.fillRect(panelX+14,panelY+14,4,17);
+ ctx.fillStyle=whiteText;
+ ctx.font="bold 13px Arial";
+ ctx.textAlign="left";
+ ctx.textBaseline="alphabetic";
+ ctx.fillText("RACE HUD",panelX+27,panelY+27);
+ ctx.fillStyle=mutedText;
+ ctx.font="12px Arial, 'Malgun Gothic', sans-serif";
+ ctx.textAlign="right";
+ ctx.fillText(selectedMap.name,panelX+panelWidth-16,panelY+27);
+
+ const slotsX=panelX+panelWidth-14-
+   (selectedKart.boostSlots*32+(selectedKart.boostSlots-1)*6);
+ const barX=panelX+74;
+ const barWidth=Math.max(80,Math.min(220,slotsX-barX-12));
+ const barY=panelY+46;
+
+ ctx.textAlign="left";
+ ctx.fillStyle=mutedText;
+ ctx.font="bold 11px Arial";
+ ctx.fillText("BOOST",panelX+14,barY+14);
+ drawRoundedPanel(
+   barX,barY,barWidth,18,8,
+   "rgba(0,0,0,.72)",
+   "rgba(255,255,255,.25)"
  );
 
- ctx.fillStyle="white";
- ctx.font="20px Arial";
+ const boostFillWidth=Math.max(0,(barWidth-4)*car.boost/100);
+ if(boostFillWidth>0){
+   drawRoundedPanel(
+     barX+2,barY+2,boostFillWidth,14,6,
+     cyan,
+     null
+   );
+ }
 
- ctx.fillText(
-   "BOOST",
-   250,
-   38
- );
+ for(let i=0;i<selectedKart.boostSlots;i++){
+   const slotX=slotsX+i*38;
+   const hasBoost=i<car.boostItems;
+   drawRoundedPanel(
+     slotX,barY-2,32,22,5,
+     hasBoost ? "#401416" : "rgba(0,0,0,.65)",
+     hasBoost ? "#ff3b30" : "rgba(255,255,255,.55)"
+   );
+   if(hasBoost){
+     ctx.fillStyle="#ff4a42";
+     ctx.font="bold 10px Arial";
+     ctx.textAlign="center";
+     ctx.textBaseline="middle";
+     ctx.fillText("N2O",slotX+16,barY+9);
+   }
+ }
 
- ctx.fillText(
-   "Speed : " +
-   Math.round(car.speed*30),
-   20,
-   80
- );
+ const statsY=panelY+82;
+ const statsGap=8;
+ const statsWidth=(panelWidth-28-statsGap*2)/3;
+ const speedX=panelX+14;
+ const timeX=speedX+statsWidth+statsGap;
+ const lapX=timeX+statsWidth+statsGap;
+ const statsHeight=72;
 
- const nowTime =
-((Date.now()-startTime)/1000)
-.toFixed(1);
+ for(const x of [speedX,timeX,lapX]){
+   drawRoundedPanel(
+     x,statsY,statsWidth,statsHeight,10,
+     "rgba(255,255,255,.055)",
+     "rgba(255,255,255,.08)"
+   );
+ }
 
-ctx.fillText(
-   "Time : "+nowTime+"s",
-   20,
-   115
-);
+ ctx.textAlign="left";
+ ctx.textBaseline="alphabetic";
+ ctx.fillStyle=mutedText;
+ ctx.font="bold 10px Arial";
+ ctx.fillText("SPEED",speedX+12,statsY+19);
+ const speedText=String(Math.round(car.speed*30));
+ ctx.fillStyle=whiteText;
+ ctx.font="bold 30px Arial";
+ ctx.fillText(speedText,speedX+12,statsY+55);
+ const speedTextWidth=ctx.measureText(speedText).width;
+ ctx.fillStyle=cyan;
+ ctx.font="bold 9px Arial";
+ ctx.fillText("KM/H",speedX+18+speedTextWidth,statsY+54);
 
- ctx.fillText(
-   "Shift = Drift",
-   20,
-   150
- );
+ const nowTime=raceStarted
+   ? ((Date.now()-startTime)/1000).toFixed(1)
+   : "0.0";
+ ctx.fillStyle=mutedText;
+ ctx.font="bold 10px Arial";
+ ctx.fillText("TIME",timeX+12,statsY+19);
+ ctx.fillStyle=whiteText;
+ ctx.font="bold 18px Arial";
+ ctx.fillText(nowTime+"s",timeX+12,statsY+52);
 
- ctx.fillText(
-   "Ctrl = Boost",
-   20,
-   185
- );
+ ctx.fillStyle=mutedText;
+ ctx.font="bold 10px Arial";
+ ctx.fillText("LAP",lapX+12,statsY+19);
+ ctx.fillStyle=whiteText;
+ ctx.font="bold 18px Arial";
+ ctx.fillText(currentLap+" / "+TOTAL_LAPS,lapX+12,statsY+52);
 
- if(finished){
+ const controlsY=panelY+170;
+ const controlsGap=8;
+ const controlsWidth=(panelWidth-28-controlsGap)/2;
+ const driftActive=keys["Shift"] &&
+   (keys["ArrowLeft"] || keys["ArrowRight"]);
 
-    ctx.fillStyle="yellow";
-    ctx.font="48px Arial";
+ const controls=[
+   {
+     x:panelX+14,
+     key:"SHIFT",
+     label:"DRIFT",
+     active:driftActive
+   },
+   {
+     x:panelX+14+controlsWidth+controlsGap,
+     key:"CTRL",
+     label:"BOOST",
+     active:car.boosting
+   }
+ ];
 
-    ctx.fillText(
-      "CLEAR!",
-      canvas.width/2-100,
-      100
-    );
+ for(const control of controls){
+   drawRoundedPanel(
+     control.x,controlsY,controlsWidth,56,10,
+     control.active ? "rgba(40,231,210,.16)" : "rgba(255,255,255,.055)",
+     control.active ? "rgba(40,231,210,.58)" : "rgba(255,255,255,.08)"
+   );
+   drawRoundedPanel(
+     control.x+10,controlsY+14,58,28,6,
+     "rgba(0,0,0,.35)",
+     control.active ? "rgba(40,231,210,.65)" : "rgba(255,255,255,.2)"
+   );
+   ctx.fillStyle=control.active ? cyan : whiteText;
+   ctx.font="bold 10px Arial";
+   ctx.textAlign="center";
+   ctx.textBaseline="middle";
+   ctx.fillText(control.key,control.x+39,controlsY+28);
+   ctx.fillStyle=control.active ? cyan : mutedText;
+   ctx.font="bold 12px Arial";
+   ctx.textAlign="left";
+   ctx.fillText(control.label,control.x+78,controlsY+33);
+ }
+
+ ctx.restore();
 }
+
+function drawFinishOverlay(){
+
+ if(!finished){
+   return;
+ }
+
+ ctx.save();
+ ctx.fillStyle="rgba(3,8,16,.72)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ const cardWidth=Math.min(520,canvas.width-40);
+ const cardHeight=310;
+ const cardX=(canvas.width-cardWidth)/2;
+ const cardY=Math.max(20,(canvas.height-cardHeight)/2-28);
+ const centerX=cardX+cardWidth/2;
+
+ ctx.shadowColor="rgba(0,0,0,.45)";
+ ctx.shadowBlur=28;
+ drawRoundedPanel(
+   cardX,cardY,cardWidth,cardHeight,22,
+   "rgba(10,21,36,.97)",
+   "rgba(196,226,242,.24)"
+ );
+ ctx.shadowBlur=0;
+
+ ctx.fillStyle="#28e7d2";
+ ctx.fillRect(cardX+28,cardY+25,42,4);
+ ctx.textAlign="center";
+ ctx.textBaseline="alphabetic";
+ ctx.fillStyle="#73eedf";
+ ctx.font="bold 12px Arial";
+ ctx.fillText("RACE COMPLETE",centerX,cardY+57);
+
+ ctx.fillStyle="#f5f8fc";
+ ctx.font="bold 36px Arial, 'Malgun Gothic', sans-serif";
+ ctx.fillText("완주 성공!",centerX,cardY+105);
+ ctx.fillStyle="rgba(225,237,248,.62)";
+ ctx.font="15px Arial, 'Malgun Gothic', sans-serif";
+ ctx.fillText(selectedMap.name,centerX,cardY+134);
+
+ drawRoundedPanel(
+   cardX+28,cardY+157,cardWidth-56,94,14,
+   "rgba(255,255,255,.065)",
+   "rgba(255,255,255,.1)"
+ );
+ ctx.fillStyle="rgba(225,237,248,.62)";
+ ctx.font="bold 11px Arial, 'Malgun Gothic', sans-serif";
+ ctx.fillText("최종 기록",centerX,cardY+183);
+ ctx.fillStyle="#28e7d2";
+ ctx.font="bold 42px Arial";
+ ctx.fillText(finishTime.toFixed(1)+"s",centerX,cardY+230);
+
+ ctx.fillStyle="rgba(225,237,248,.58)";
+ ctx.font="bold 11px Arial";
+ ctx.fillText(TOTAL_LAPS+" LAPS COMPLETED",centerX,cardY+280);
+ ctx.restore();
+}
+
+function drawCountdown(){
+
+ if(menuVisible || raceStarted || finished){
+   return;
+ }
+
+ const elapsed=Date.now()-countdownStartTime;
+ const count=Math.max(
+   1,
+   Math.ceil((COUNTDOWN_DURATION-elapsed)/1000)
+ );
+
+ ctx.save();
+ ctx.fillStyle="rgba(0,0,0,.25)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="white";
+ ctx.font="bold 100px Arial";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.fillText(
+   String(count),
+   canvas.width/2,
+   canvas.height/2
+ );
+ ctx.restore();
+}
+
+function drawFinishButtons(){
+
+ if(menuVisible){
+   return;
+ }
+
+ ctx.save();
+ ctx.lineWidth=2;
+ ctx.font="bold 21px Arial, 'Malgun Gothic', sans-serif";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+
+ for(const button of getFinishButtonBounds()){
+   const isHovered=hoveredFinishButton===button.action;
+   ctx.fillStyle=button.action==="retry"
+     ? (isHovered ? "#00c853" : "#009b43")
+     : (isHovered ? "#43556e" : "#27364a");
+   ctx.fillRect(
+     button.x,
+     button.y,
+     button.width,
+     button.height
+   );
+   ctx.strokeStyle="rgba(255,255,255,.9)";
+   ctx.strokeRect(
+     button.x,
+     button.y,
+     button.width,
+     button.height
+   );
+   ctx.fillStyle="white";
+   ctx.fillText(
+     button.label,
+     button.x+button.width/2,
+     button.y+button.height/2
+   );
+ }
+
+ ctx.restore();
 }
 
 function drawMiniMap(){
 
- const mx=
- canvas.width-220;
-
+ const mapWidth=200;
+ const mapHeight=180;
+ const mx=canvas.width-mapWidth-20;
  const my=20;
- const scale=0.08;
+ const padding=8;
+ const transform=getTrackMapTransform(selectedMap,mapWidth,mapHeight,padding);
+ const innerWidth=mapWidth-padding*2;
+ const innerHeight=mapHeight-padding*2;
 
  ctx.fillStyle=
  "rgba(0,0,0,.6)";
 
  ctx.fillRect(
    mx,my,
-   200,180
+   mapWidth,mapHeight
  );
+
+ ctx.save();
+ ctx.beginPath();
+ ctx.rect(
+   mx+padding,
+   my+padding,
+   innerWidth,
+   innerHeight
+ );
+ ctx.clip();
 
  ctx.strokeStyle="#fff";
 
  ctx.beginPath();
 
- ctx.moveTo(
-   mx+track[0].x*scale,
-   my+track[0].y*scale
- );
-
- for(const p of track){
-
-   ctx.lineTo(
-     mx+p.x*scale,
-     my+p.y*scale
+ for(const section of getMapRoads(selectedMap)){
+   ctx.moveTo(
+     mx+transform.x(section[0].x),
+     my+transform.y(section[0].y)
    );
+
+   for(const p of section){
+     ctx.lineTo(
+       mx+transform.x(p.x),
+       my+transform.y(p.y)
+     );
+   }
  }
 
  ctx.stroke();
+
+ for(const barrier of selectedMap.barriers || []){
+   ctx.beginPath();
+   ctx.moveTo(
+     mx+transform.x(barrier[0].x),
+     my+transform.y(barrier[0].y)
+   );
+   for(const point of barrier){
+     ctx.lineTo(
+       mx+transform.x(point.x),
+       my+transform.y(point.y)
+     );
+   }
+   ctx.strokeStyle=selectedMap.theme.shortcut;
+   ctx.lineWidth=2;
+   ctx.stroke();
+ }
 
  ctx.fillStyle="red";
 
  ctx.beginPath();
 
  ctx.arc(
-   mx+car.x*scale,
-   my+car.y*scale,
+   mx+transform.x(car.x),
+   my+transform.y(car.y),
    4,
    0,
    Math.PI*2
  );
 
  ctx.fill();
+ ctx.restore();
 }
 
 function render(){
@@ -620,13 +2511,20 @@ function render(){
 
  drawTrees();
  drawTrack();
+ drawFinishLine();
  drawSmoke();
  drawCar();
 
  ctx.restore();
 
- drawHUD();
- drawMiniMap();
+ if(finished){
+   drawFinishOverlay();
+ }else{
+   drawHUD();
+   drawMiniMap();
+   drawCountdown();
+ }
+ drawFinishButtons();
 }
 
 function loop(){
@@ -640,6 +2538,3 @@ function loop(){
 loop();
 
 </script>
-
-</body>
-</html>
