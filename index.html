@@ -198,7 +198,63 @@ body.race-active canvas{
     gap:12px;
 }
 
+.map-theme-group{
+    --theme-accent:#59f4c5;
+    display:grid;
+    align-content:start;
+    gap:10px;
+    min-width:0;
+    padding:11px;
+    border:1px solid color-mix(in srgb,var(--theme-accent) 32%,transparent);
+    border-radius:15px;
+    background:color-mix(in srgb,var(--theme-accent) 5%,rgba(12,19,29,.92));
+}
+
+.map-theme-group[data-theme="village"]{
+    --theme-accent:#8bdc88;
+}
+
+.map-theme-group[data-theme="desert"]{
+    --theme-accent:#e5b45f;
+}
+
+.map-theme-group[data-theme="ice"]{
+    --theme-accent:#82d8ed;
+}
+
+.map-theme-group[data-theme="forest"]{
+    --theme-accent:#a8dc70;
+}
+
+.map-theme-heading{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    color:var(--theme-accent);
+}
+
+.map-theme-name{
+    font-size:13px;
+    font-weight:800;
+}
+
+.map-theme-code{
+    color:color-mix(in srgb,var(--theme-accent) 68%,#d1dae4);
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:.12em;
+}
+
+.map-theme-cards{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+    min-width:0;
+}
+
 .map-card{
+    --difficulty-color:#ffc66d;
     display:block;
     width:100%;
     padding:0;
@@ -212,13 +268,25 @@ body.race-active canvas{
     transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;
 }
 
+.map-card[data-difficulty="normal"]{
+    --difficulty-color:#78df98;
+}
+
+.map-card[data-difficulty="hard"]{
+    --difficulty-color:#ffc66d;
+}
+
+.map-card[data-difficulty="very-hard"]{
+    --difficulty-color:#ff7890;
+}
+
 .map-card:hover{
     transform:translateY(-3px);
 }
 
 .map-card.is-selected{
-    border-color:rgba(89,244,197,.75);
-    box-shadow:0 0 0 1px rgba(89,244,197,.16),0 18px 55px rgba(0,0,0,.32);
+    border-color:var(--difficulty-color);
+    box-shadow:0 0 0 1px color-mix(in srgb,var(--difficulty-color) 22%,transparent),0 18px 55px rgba(0,0,0,.32);
 }
 
 .map-card:not(.is-selected) .map-selected-mark{
@@ -228,7 +296,7 @@ body.race-active canvas{
 
 .map-art{
     position:relative;
-    height:140px;
+    height:110px;
     overflow:hidden;
     background:
         radial-gradient(ellipse at 52% 55%,var(--map-art-glow),transparent 58%),
@@ -257,10 +325,10 @@ body.race-active canvas{
     left:16px;
     z-index:1;
     padding:7px 10px;
-    border:1px solid rgba(89,244,197,.35);
+    border:1px solid color-mix(in srgb,var(--difficulty-color) 40%,transparent);
     border-radius:999px;
     background:rgba(9,17,23,.72);
-    color:#7cf8d1;
+    color:var(--difficulty-color);
     font-size:9px;
     font-weight:800;
     letter-spacing:.14em;
@@ -276,7 +344,7 @@ body.race-active canvas{
     height:27px;
     place-items:center;
     border-radius:50%;
-    background:#59f4c5;
+    background:var(--difficulty-color);
     color:#0a1717;
     font-size:15px;
     font-weight:900;
@@ -286,13 +354,13 @@ body.race-active canvas{
     display:grid;
     align-content:space-between;
     gap:9px;
-    min-height:106px;
-    padding:14px;
+    min-height:94px;
+    padding:11px;
 }
 
 .map-name{
     margin:0;
-    font-size:17px;
+    font-size:15px;
     font-weight:800;
     letter-spacing:-.03em;
 }
@@ -309,8 +377,8 @@ body.race-active canvas{
     flex:none;
     padding:8px 10px;
     border-radius:8px;
-    background:rgba(255,190,92,.1);
-    color:#ffc66d;
+    background:color-mix(in srgb,var(--difficulty-color) 13%,transparent);
+    color:var(--difficulty-color);
     font-size:10px;
     font-weight:800;
     letter-spacing:.08em;
@@ -329,9 +397,23 @@ body.race-active canvas{
 }
 
 .difficulty-path strong{
-    color:#b9c6d3;
+    display:flex;
+    align-items:center;
+    gap:4px;
     font-size:9px;
     letter-spacing:.08em;
+}
+
+.difficulty-path .difficulty-normal{
+    color:#78df98;
+}
+
+.difficulty-path .difficulty-hard{
+    color:#ffc66d;
+}
+
+.difficulty-path .difficulty-very-hard{
+    color:#ff7890;
 }
 
 .difficulty-path i{
@@ -499,7 +581,7 @@ kbd{
     }
 
     .map-art{
-        height:150px;
+        height:120px;
     }
 
     .kart-list{
@@ -531,7 +613,7 @@ kbd{
     }
 
     .map-name{
-        font-size:19px;
+        font-size:18px;
     }
 
     .kart-list{
@@ -579,7 +661,7 @@ kbd{
                         <span class="summary-label">LAPS</span>
                     </div>
                     <div class="summary-item">
-                        <span class="summary-value">04</span>
+                        <span class="summary-value">05</span>
                         <span class="summary-label">AVAILABLE TRACKS</span>
                     </div>
                     <div class="summary-item">
@@ -587,15 +669,47 @@ kbd{
                         <span class="summary-label">TIME ATTACK</span>
                     </div>
                 </div>
+                <section class="kart-section" aria-labelledby="kartHeading">
+                    <div class="section-heading">
+                        <span id="kartHeading">카트 선택</span>
+                        <span class="map-count" id="selectedKartLabel">COTTON · 기본 카트</span>
+                    </div>
+                    <div class="kart-list">
+                        <button class="kart-card is-selected" type="button" data-kart-id="cotton" aria-pressed="true" style="--kart-color:#36c978">
+                            <span class="kart-swatch"></span>
+                            <span class="kart-card-copy"><span class="kart-name">코튼</span><span class="kart-ability">초록색 · 기본 카트</span></span>
+                        </button>
+                        <button class="kart-card" type="button" data-kart-id="burst" aria-pressed="false" style="--kart-color:#54d9f4">
+                            <span class="kart-swatch"></span>
+                            <span class="kart-card-copy"><span class="kart-name">버스트</span><span class="kart-ability">최고 속도 +1km/h · 차체 확대</span></span>
+                        </button>
+                        <button class="kart-card" type="button" data-kart-id="solid" aria-pressed="false" style="--kart-color:#aeb8c2">
+                            <span class="kart-swatch"></span>
+                            <span class="kart-card-copy"><span class="kart-name">솔리드</span><span class="kart-ability">잔디 속도 20km/h · 차체 확대</span></span>
+                        </button>
+                        <button class="kart-card" type="button" data-kart-id="marathon" aria-pressed="false" style="--kart-color:#ff4d55">
+                            <span class="kart-swatch"></span>
+                            <span class="kart-card-copy"><span class="kart-name">마라톤</span><span class="kart-ability">부스터 +0.5초 · 충전량 80%</span></span>
+                        </button>
+                        <button class="kart-card" type="button" data-kart-id="saber" aria-pressed="false" style="--kart-color:#3488ff">
+                            <span class="kart-swatch"></span>
+                            <span class="kart-card-copy"><span class="kart-name">세이버</span><span class="kart-ability">드리프트 감속 완화 · 잔디 8km/h</span></span>
+                        </button>
+                        <button class="kart-card" type="button" data-kart-id="bike" aria-pressed="false" style="--kart-color:#ffd33d">
+                            <span class="kart-swatch"></span>
+                            <span class="kart-card-copy"><span class="kart-name">바이크</span><span class="kart-ability">오토바이 · 충전량 120% · 3칸 · 부스터 -1초</span></span>
+                        </button>
+                    </div>
+                </section>
             </div>
 
             <div class="map-section">
                 <div class="section-heading">
                     <span>맵 선택</span>
-                    <span class="map-count">04 TRACKS</span>
+                    <span class="map-count">05 TRACKS</span>
                 </div>
                 <div class="map-list">
-                    <button class="map-card is-selected" id="normalMapCard" data-map-id="normal" type="button" aria-pressed="true">
+                    <button class="map-card is-selected" id="normalMapCard" data-map-id="normal" data-theme="village" data-difficulty="normal" type="button" aria-pressed="true">
                         <div class="map-art">
                             <span class="map-tag">AVAILABLE NOW</span>
                             <span class="map-selected-mark">✓</span>
@@ -613,7 +727,7 @@ kbd{
                             <span class="map-difficulty">NORMAL</span>
                         </div>
                     </button>
-                    <button class="map-card" id="hardMapCard" data-map-id="hard" type="button" aria-pressed="false">
+                    <button class="map-card" id="hardMapCard" data-map-id="hard" data-theme="village" data-difficulty="hard" type="button" aria-pressed="false">
                         <div class="map-art">
                             <span class="map-tag">2 SHORTCUTS</span>
                             <span class="map-selected-mark">✓</span>
@@ -634,7 +748,7 @@ kbd{
                             <span class="map-difficulty">HARD</span>
                         </div>
                     </button>
-                    <button class="map-card" id="desertMapCard" data-map-id="desert" type="button" aria-pressed="false">
+                    <button class="map-card" id="desertMapCard" data-map-id="desert" data-theme="desert" data-difficulty="hard" type="button" aria-pressed="false">
                         <div class="map-art">
                             <span class="map-tag">DESERT · 1 SHORTCUT</span>
                             <span class="map-selected-mark">✓</span>
@@ -656,7 +770,7 @@ kbd{
                             <span class="map-difficulty">HARD</span>
                         </div>
                     </button>
-                    <button class="map-card" id="iceMapCard" data-map-id="ice" type="button" aria-pressed="false">
+                    <button class="map-card" id="iceMapCard" data-map-id="ice" data-theme="ice" data-difficulty="very-hard" type="button" aria-pressed="false">
                         <div class="map-art">
                             <span class="map-tag">3 SHORTCUTS · VERY HARD</span>
                             <span class="map-selected-mark">✓</span>
@@ -677,10 +791,34 @@ kbd{
                             <span class="map-difficulty">VERY HARD</span>
                         </div>
                     </button>
+                    <button class="map-card" id="forestMapCard" data-map-id="forest" data-theme="forest" data-difficulty="normal" type="button" aria-pressed="false">
+                        <div class="map-art">
+                            <span class="map-tag">NORMAL CIRCUIT</span>
+                            <span class="map-selected-mark">✓</span>
+                            <svg viewBox="0 0 250 210" role="img" aria-label="포레스트 숲속 이야기 트랙 미리보기">
+                                <path id="forestPreviewOutline" fill="none" stroke="#07110f" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="forestPreviewRoad" fill="none" stroke="#53616a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="forestPreviewCenter" fill="none" stroke="#59f4c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+                            </svg>
+                        </div>
+                        <div class="map-details">
+                            <div>
+                                <h2 class="map-name">포레스트 숲속 이야기</h2>
+                                <p class="map-subtitle">FOREST · NORMAL CIRCUIT</p>
+                            </div>
+                            <span class="map-difficulty">NORMAL</span>
+                        </div>
+                    </button>
                 </div>
                 <div class="difficulty-path" aria-label="난이도 순서">
                     <span>DIFFICULTY</span>
-                    <strong>NORMAL <i>→</i> HARD <i>→</i> VERY HARD</strong>
+                    <strong>
+                        <span class="difficulty-normal">NORMAL</span>
+                        <i>→</i>
+                        <span class="difficulty-hard">HARD</span>
+                        <i>→</i>
+                        <span class="difficulty-very-hard">VERY HARD</span>
+                    </strong>
                 </div>
                 <button class="start-button" id="startButton" type="button">
                     <span>레이스 시작</span>
@@ -689,43 +827,10 @@ kbd{
             </div>
         </section>
 
-        <section class="kart-section" aria-labelledby="kartHeading">
-            <div class="section-heading">
-                <span id="kartHeading">카트 선택</span>
-                <span class="map-count" id="selectedKartLabel">COTTON · 기본 카트</span>
-            </div>
-            <div class="kart-list">
-                <button class="kart-card is-selected" type="button" data-kart-id="cotton" aria-pressed="true" style="--kart-color:#36c978">
-                    <span class="kart-swatch"></span>
-                    <span class="kart-card-copy"><span class="kart-name">코튼</span><span class="kart-ability">초록색 · 기본 카트</span></span>
-                </button>
-                <button class="kart-card" type="button" data-kart-id="burst" aria-pressed="false" style="--kart-color:#54d9f4">
-                    <span class="kart-swatch"></span>
-                    <span class="kart-card-copy"><span class="kart-name">버스트</span><span class="kart-ability">최고 속도 +1km/h · 차체 확대</span></span>
-                </button>
-                <button class="kart-card" type="button" data-kart-id="solid" aria-pressed="false" style="--kart-color:#aeb8c2">
-                    <span class="kart-swatch"></span>
-                    <span class="kart-card-copy"><span class="kart-name">솔리드</span><span class="kart-ability">잔디 속도 30km/h · 차체 확대</span></span>
-                </button>
-                <button class="kart-card" type="button" data-kart-id="marathon" aria-pressed="false" style="--kart-color:#ff4d55">
-                    <span class="kart-swatch"></span>
-                    <span class="kart-card-copy"><span class="kart-name">마라톤</span><span class="kart-ability">부스터 +0.5초 · 충전량 80%</span></span>
-                </button>
-                <button class="kart-card" type="button" data-kart-id="saber" aria-pressed="false" style="--kart-color:#3488ff">
-                    <span class="kart-swatch"></span>
-                    <span class="kart-card-copy"><span class="kart-name">세이버</span><span class="kart-ability">드리프트 감속 완화 · 잔디 8km/h</span></span>
-                </button>
-                <button class="kart-card" type="button" data-kart-id="bike" aria-pressed="false" style="--kart-color:#ffd33d">
-                    <span class="kart-swatch"></span>
-                    <span class="kart-card-copy"><span class="kart-name">바이크</span><span class="kart-ability">오토바이 · 충전량 120% · 3칸 · 부스터 -1초</span></span>
-                </button>
-            </div>
-        </section>
-
         <footer class="menu-footer">
             <span>조작 방법</span>
             <div class="controls">
-                <span class="control-hint"><kbd>↑</kbd> 가속</span>
+                <span class="control-hint"><kbd>↑</kbd> 가속 · 출발 0초 ±0.2초 부스터</span>
                 <span class="control-hint"><kbd>←</kbd><kbd>→</kbd> 방향</span>
                 <span class="control-hint"><kbd>SHIFT</kbd> + 방향 드리프트</span>
                 <span class="control-hint"><kbd>CTRL</kbd> 부스터</span>
@@ -739,11 +844,45 @@ kbd{
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const mainMenu = document.getElementById("mainMenu");
-const normalMapCard = document.getElementById("normalMapCard");
-const hardMapCard = document.getElementById("hardMapCard");
-const desertMapCard = document.getElementById("desertMapCard");
-const iceMapCard = document.getElementById("iceMapCard");
-const mapCards = [normalMapCard,hardMapCard,desertMapCard,iceMapCard];
+const mapList = document.querySelector(".map-list");
+const mapCards = [...document.querySelectorAll(".map-card")];
+const mapThemes = [
+  {id:"village",name:"빌리지",code:"VILLAGE"},
+  {id:"desert",name:"사막",code:"DESERT"},
+  {id:"ice",name:"아이스",code:"ICE"},
+  {id:"forest",name:"포레스트",code:"FOREST"}
+];
+for(const theme of mapThemes){
+  const group=document.createElement("section");
+  group.className="map-theme-group";
+  group.dataset.theme=theme.id;
+  group.setAttribute("aria-labelledby","theme-heading-"+theme.id);
+
+  const heading=document.createElement("div");
+  heading.className="map-theme-heading";
+  heading.id="theme-heading-"+theme.id;
+
+  const name=document.createElement("span");
+  name.className="map-theme-name";
+  name.textContent=theme.name;
+
+  const code=document.createElement("span");
+  code.className="map-theme-code";
+  code.textContent=theme.code;
+
+  heading.append(name,code);
+
+  const cards=document.createElement("div");
+  cards.className="map-theme-cards";
+  for(const card of mapCards){
+    if(card.dataset.theme===theme.id){
+      cards.appendChild(card);
+    }
+  }
+
+  group.append(heading,cards);
+  mapList.appendChild(group);
+}
 const startButton = document.getElementById("startButton");
 const kartCards = [...document.querySelectorAll(".kart-card")];
 const selectedKartLabel = document.getElementById("selectedKartLabel");
@@ -780,7 +919,7 @@ const karts = [
     color:"#aeb8c2",
     baseMaxSpeed:3.5,
     scale:1.08,
-    grassSpeedLimit:30,
+    grassSpeedLimit:20,
     driftDecelerationMultiplier:1,
     boostChargeMultiplier:1,
     boostSlots:2,
@@ -848,6 +987,11 @@ const mapPreviewLines = {
     document.getElementById("icePreviewOutline"),
     document.getElementById("icePreviewRoad"),
     document.getElementById("icePreviewCenter")
+  ],
+  forest:[
+    document.getElementById("forestPreviewOutline"),
+    document.getElementById("forestPreviewRoad"),
+    document.getElementById("forestPreviewCenter")
   ]
 };
 const mapPreviewShortcutLines = {
@@ -866,22 +1010,23 @@ const mapPreviewShortcutLines = {
     document.getElementById("icePreviewShortcutOutline"),
     document.getElementById("icePreviewShortcutRoad"),
     document.getElementById("icePreviewShortcutCenter")
-  ]
+  ],
+  forest:[]
 };
 const mapPreviewBarrierLines = {
   normal:[],
   hard:[],
   desert:[document.getElementById("desertBarrierPreview")],
-  ice:[]
+  ice:[],
+  forest:[]
 };
 
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-normalMapCard.addEventListener("click",()=>selectMap("normal"));
-hardMapCard.addEventListener("click",()=>selectMap("hard"));
-desertMapCard.addEventListener("click",()=>selectMap("desert"));
-iceMapCard.addEventListener("click",()=>selectMap("ice"));
+for(const card of mapCards){
+  card.addEventListener("click",()=>selectMap(card.dataset.mapId));
+}
 for(const card of kartCards){
   card.addEventListener("click",()=>selectKart(card.dataset.kartId));
 }
@@ -897,6 +1042,15 @@ const keys={};
 
 document.addEventListener("keydown",e=>{
     keys[e.key]=true;
+    if(
+      e.key==="ArrowUp" &&
+      !e.repeat &&
+      !menuVisible &&
+      !finished &&
+      Math.abs(Date.now()-(countdownStartTime+COUNTDOWN_DURATION))<=START_BOOST_WINDOW
+    ){
+      startBoostPending=true;
+    }
 });
 
 document.addEventListener("keyup",e=>{
@@ -1105,6 +1259,40 @@ const iceShortcuts = [
   ]
 ];
 
+const forestTrack = [
+  {x:700,y:2400},
+  {x:430,y:2200},
+  {x:350,y:1850},
+  {x:280,y:1500},
+  {x:380,y:1200},
+  {x:250,y:900},
+  {x:380,y:620},
+  {x:700,y:400},
+  {x:1050,y:300},
+  {x:1380,y:420},
+  {x:1550,y:700},
+  {x:1360,y:980},
+  {x:1050,y:1100},
+  {x:1250,y:1380},
+  {x:1650,y:1450},
+  {x:1950,y:1200},
+  {x:2100,y:900},
+  {x:2400,y:650},
+  {x:2750,y:700},
+  {x:2960,y:980},
+  {x:2880,y:1300},
+  {x:2600,y:1500},
+  {x:2300,y:1600},
+  {x:2100,y:1900},
+  {x:2350,y:2150},
+  {x:2280,y:2450},
+  {x:1900,y:2350},
+  {x:1650,y:2650},
+  {x:1280,y:2450},
+  {x:950,y:2600},
+  {x:700,y:2400}
+];
+
 const villageTheme = {
   terrain:"#5ca85c",
   object:"#1f6d1f",
@@ -1150,6 +1338,23 @@ const iceTheme = {
   previewDark:"#0d1b22"
 };
 
+const forestTheme = {
+  terrain:"#78b957",
+  object:"#246c34",
+  foliage:"#4c9144",
+  grass:"#b5dc70",
+  road:"#625f4e",
+  roadEdge:"#d9d4ac",
+  center:"#d9e89b",
+  shortcut:"#b3d46a",
+  previewOutline:"#18311d",
+  previewRoad:"#53694d",
+  previewCenter:"#b5e47b",
+  previewGlow:"rgba(83,156,61,.3)",
+  previewLight:"#294a2c",
+  previewDark:"#142619"
+};
+
 const maps = [
   {
     id:"normal",
@@ -1187,6 +1392,15 @@ const maps = [
     track:iceTrack,
     shortcuts:iceShortcuts,
     theme:iceTheme
+  },
+  {
+    id:"forest",
+    name:"포레스트 숲속 이야기",
+    difficulty:"NORMAL",
+    trackWidth:230,
+    track:forestTrack,
+    shortcuts:[],
+    theme:forestTheme
   }
 ];
 
@@ -1376,6 +1590,8 @@ boostTimer:0
 let smoke=[];
 const TOTAL_LAPS = 3;
 const COUNTDOWN_DURATION = 3000;
+const START_BOOST_WINDOW = 200;
+const START_BOOST_DURATION = 1000;
 const BOOST_CHARGE_RATE = 0.3;
 const DRIFT_DECELERATION_SCALE = 2.33;
 const FINISH_BUTTON_HEIGHT = 56;
@@ -1391,6 +1607,8 @@ let routeStage = 0;
 let currentLap = 1;
 let hoveredFinishButton = null;
 let boostKeyWasDown = false;
+let startBoostPending = false;
+let startBoostUntil = 0;
 
 function getFinishButtonBounds(){
 
@@ -1456,6 +1674,8 @@ function restartRace(){
  countdownStartTime=Date.now();
  hoveredFinishButton=null;
  boostKeyWasDown=false;
+ startBoostPending=false;
+ startBoostUntil=0;
  canvas.style.cursor="default";
 
  for(const key in keys){
@@ -1583,6 +1803,15 @@ function update(){
     startTime=Date.now();
   }
 
+  if(startBoostPending && !car.boosting){
+    startBoostPending=false;
+    startBoostUntil=Date.now()+START_BOOST_DURATION;
+    car.boosting=true;
+    car.boostTimer=0;
+    car.maxSpeed=selectedKart.baseMaxSpeed+1.5;
+    car.speed=car.maxSpeed;
+  }
+
   const previousX = car.x;
   const previousY = car.y;
 
@@ -1611,7 +1840,7 @@ function update(){
  const steeringDirection=
    (keys["ArrowRight"] ? 1 : 0) -
    (keys["ArrowLeft"] ? 1 : 0);
- const steeringAngle=steeringDirection*0.012*turnSpeed;
+ const steeringAngle=steeringDirection*(drifting ? 0.012 : 0.006)*turnSpeed;
  car.angle+=steeringAngle;
 
  if(drifting){
@@ -1674,6 +1903,7 @@ function update(){
     car.boostItems--;
     car.boosting=true;
     car.boostTimer=selectedKart.boostDuration;
+    startBoostUntil=0;
  }
  boostKeyWasDown=boostKeyDown;
 
@@ -1681,12 +1911,19 @@ function update(){
 
     car.maxSpeed=selectedKart.baseMaxSpeed+1.5;
 
-    car.boostTimer--;
-
-    if(car.boostTimer<=0){
-
+    if(startBoostUntil>0){
+      if(Date.now()>=startBoostUntil){
+        startBoostUntil=0;
+        car.boosting=false;
+        car.maxSpeed=selectedKart.baseMaxSpeed;
+        car.speed=Math.min(car.speed,car.maxSpeed);
+      }
+    }else{
+      car.boostTimer--;
+      if(car.boostTimer<=0){
        car.boosting=false;
        car.maxSpeed=selectedKart.baseMaxSpeed;
+      }
     }
  }
 
@@ -1884,8 +2121,38 @@ function drawTrees(){
 
  for(let i=0;i<150;i++){
 
-   const x=(i*437)%2500;
-   const y=(i*223)%2200;
+   const forest=selectedMap.id==="forest";
+   const x=(i*437)%(forest ? 3500 : 2500);
+   const y=(i*223)%(forest ? 3400 : 2200);
+
+   if(forest){
+     if(roadDistance(x,y)<TRACK_WIDTH*1.25){
+       continue;
+     }
+
+     ctx.fillStyle=selectedMap.theme.object;
+     ctx.beginPath();
+     ctx.ellipse(x,y,24,17,(i%5)*Math.PI/12,0,Math.PI*2);
+     ctx.fill();
+
+     ctx.fillStyle=selectedMap.theme.foliage;
+     ctx.beginPath();
+     ctx.arc(x-8,y-3,9,0,Math.PI*2);
+     ctx.arc(x+7,y-4,10,0,Math.PI*2);
+     ctx.arc(x,y-9,8,0,Math.PI*2);
+     ctx.fill();
+
+     ctx.strokeStyle=selectedMap.theme.grass;
+     ctx.lineWidth=2;
+     ctx.beginPath();
+     for(let blade=0;blade<3;blade++){
+       const bladeX=x-8+blade*8;
+       ctx.moveTo(bladeX,y+12);
+       ctx.lineTo(bladeX-2,y+5);
+     }
+     ctx.stroke();
+     continue;
+   }
 
    ctx.beginPath();
 
@@ -2496,18 +2763,14 @@ function render(){
    canvas.height
  );
 
- const cameraX=
- car.x-canvas.width/2;
-
- const cameraY=
- car.y-canvas.height/2;
-
  ctx.save();
 
  ctx.translate(
-   -cameraX,
-   -cameraY
+   canvas.width/2,
+   canvas.height*0.65
  );
+ ctx.rotate(-Math.PI/2-car.angle);
+ ctx.translate(-car.x,-car.y);
 
  drawTrees();
  drawTrack();
@@ -2538,3 +2801,4 @@ function loop(){
 loop();
 
 </script>
+
