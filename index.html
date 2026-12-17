@@ -2163,7 +2163,11 @@ function update(){
    v.life--;
  });
 
- if(routeStage === 0 && car.y < TOP_CHECKPOINT_Y){
+ const topCheckpointY=selectedMap.id==="desertRuins"
+   ? 900
+   : TOP_CHECKPOINT_Y;
+
+ if(routeStage === 0 && car.y < topCheckpointY){
     routeStage = 1;
  }
 
