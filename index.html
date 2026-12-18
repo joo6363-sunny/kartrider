@@ -839,9 +839,10 @@ kbd{
         <footer class="menu-footer">
             <span>조작 방법</span>
             <div class="controls">
-                <span class="control-hint"><kbd>↑</kbd> 가속 · 신호 0초 전후 0.2초 내 ↑ 입력 시 출발 부스터</span>
-                <span class="control-hint"><kbd>←</kbd><kbd>→</kbd> 방향</span>
-                <span class="control-hint"><kbd>SHIFT</kbd> + 방향 드리프트</span>
+                <span class="control-hint"><kbd>↑</kbd> 또는 <kbd>8</kbd> 가속 · 신호 0초 전후 0.2초 내 가속키 입력 시 출발 부스터</span>
+                <span class="control-hint"><kbd>←</kbd><kbd>→</kbd> 또는 <kbd>4</kbd><kbd>6</kbd> 방향</span>
+                <span class="control-hint"><kbd>↓</kbd> 또는 <kbd>2</kbd> 감속</span>
+                <span class="control-hint"><kbd>SHIFT</kbd> + 방향키 또는 숫자패드 방향 드리프트</span>
                 <span class="control-hint"><kbd>CTRL</kbd> 부스터</span>
             </div>
         </footer>
@@ -1059,9 +1060,17 @@ startButton.addEventListener("click",()=>{
 });
 
 const keys={};
+const keyPressed=(arrowKey,numpadCode,numpadKey)=>{
+    return keys[arrowKey] || keys[numpadCode] || keys[numpadKey];
+};
+const upPressed=()=>keyPressed("ArrowUp","Numpad8","8");
+const downPressed=()=>keyPressed("ArrowDown","Numpad2","2");
+const leftPressed=()=>keyPressed("ArrowLeft","Numpad4","4");
+const rightPressed=()=>keyPressed("ArrowRight","Numpad6","6");
 
 document.addEventListener("keydown",e=>{
     keys[e.key]=true;
+    keys[e.code]=true;
     if(
       e.code==="KeyR" &&
       !e.repeat &&
@@ -1075,7 +1084,7 @@ document.addEventListener("keydown",e=>{
       recoverCarToTrack();
     }
     if(
-      e.key==="ArrowUp" &&
+      upPressed() &&
       !e.repeat &&
       !menuVisible &&
       !finished &&
@@ -1087,6 +1096,7 @@ document.addEventListener("keydown",e=>{
 
 document.addEventListener("keyup",e=>{
     keys[e.key]=false;
+    keys[e.code]=false;
 });
 
 let TRACK_WIDTH = 260;
@@ -2023,10 +2033,10 @@ function update(){
 
  const drifting=keys["Shift"];
 
- if(keys["ArrowUp"])
+ if(upPressed())
    car.speed+=0.05;
 
- if(keys["ArrowDown"])
+ if(downPressed())
    car.speed-=0.08;
 
  car.speed*=0.992;
@@ -2040,8 +2050,8 @@ function update(){
  const turnSpeed=Math.min(Math.abs(car.speed)/3.5,1);
 
  const steeringDirection=
-   (keys["ArrowRight"] ? 1 : 0) -
-   (keys["ArrowLeft"] ? 1 : 0);
+   (rightPressed() ? 1 : 0) -
+   (leftPressed() ? 1 : 0);
  const steeringAngle=steeringDirection*(drifting ? 0.012 : 0.006)*turnSpeed;
  car.angle+=steeringAngle;
 
@@ -2103,14 +2113,14 @@ function update(){
    keys["ControlLeft"] ||
    keys["ControlRight"];
 
- if(car.boosting && !keys["ArrowUp"]){
+ if(car.boosting && !upPressed()){
     car.boosting=false;
     boostUntil=0;
     car.maxSpeed=selectedKart.baseMaxSpeed;
     car.speed=Math.min(car.speed,car.maxSpeed);
  }
 
- if(boostKeyDown && keys["ArrowUp"] && !boostKeyWasDown && car.boostItems>0 && !car.boosting){
+ if(boostKeyDown && upPressed() && !boostKeyWasDown && car.boostItems>0 && !car.boosting){
     car.boostItems--;
     car.boosting=true;
     boostUntil=Date.now()+selectedKart.boostDuration/60*1000;
@@ -2740,7 +2750,7 @@ function drawHUD(){
  const controlsGap=8;
  const controlsWidth=(panelWidth-28-controlsGap)/2;
  const driftActive=keys["Shift"] &&
-   (keys["ArrowLeft"] || keys["ArrowRight"]);
+   (leftPressed() || rightPressed());
  const boostCountdown=car.boosting
    ? Math.max(0,(boostUntil-Date.now())/1000)
    : 0;
