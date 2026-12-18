@@ -655,7 +655,7 @@ kbd{
                         <span class="summary-label">LAPS</span>
                     </div>
                     <div class="summary-item">
-                        <span class="summary-value">08</span>
+                        <span class="summary-value">07</span>
                         <span class="summary-label">AVAILABLE TRACKS</span>
                     </div>
                     <div class="summary-item">
@@ -700,7 +700,7 @@ kbd{
             <div class="map-section">
                 <div class="section-heading">
                     <span>맵 선택</span>
-                    <span class="map-count">08 TRACKS</span>
+                    <span class="map-count">07 TRACKS</span>
                 </div>
                 <div class="map-list">
                     <button class="map-card is-selected" id="normalMapCard" data-map-id="normal" data-theme="village" data-difficulty="normal" type="button" aria-pressed="true">
@@ -833,23 +833,6 @@ kbd{
                                 <p class="map-subtitle">FOREST · NORMAL CIRCUIT</p>
                             </div>
                             <span class="map-difficulty">NORMAL</span>
-                        </div>
-                    </button>
-                    <button class="map-card" id="forestZigzagMapCard" data-map-id="forestZigzag" data-theme="forest" data-difficulty="very-hard" type="button" aria-pressed="false">
-                        <div class="map-art">
-                            <span class="map-selected-mark">✓</span>
-                            <svg viewBox="0 0 250 210" role="img" aria-label="포레스트 지그재그 옆마을 트랙 미리보기">
-                                <path id="forestZigzagPreviewOutline" fill="none" stroke="#07110f" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path id="forestZigzagPreviewRoad" fill="none" stroke="#53616a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path id="forestZigzagPreviewCenter" fill="none" stroke="#59f4c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
-                            </svg>
-                        </div>
-                        <div class="map-details">
-                            <div>
-                                <h2 class="map-name">포레스트 지그재그 옆마을</h2>
-                                <p class="map-subtitle">FOREST · ZIGZAG VILLAGE · U-TURN CIRCUIT</p>
-                            </div>
-                            <span class="map-difficulty">VERY HARD</span>
                         </div>
                     </button>
                 </div>
@@ -1047,11 +1030,6 @@ const mapPreviewLines = {
     document.getElementById("forestPreviewOutline"),
     document.getElementById("forestPreviewRoad"),
     document.getElementById("forestPreviewCenter")
-  ],
-  forestZigzag:[
-    document.getElementById("forestZigzagPreviewOutline"),
-    document.getElementById("forestZigzagPreviewRoad"),
-    document.getElementById("forestZigzagPreviewCenter")
   ]
 };
 const mapPreviewShortcutLines = {
@@ -1077,8 +1055,7 @@ const mapPreviewShortcutLines = {
     document.getElementById("icePreviewShortcutCenter")
   ],
   icePenguin:[],
-  forest:[],
-  forestZigzag:[]
+  forest:[]
 };
 const mapPreviewBarrierLines = {
   normal:[],
@@ -1087,8 +1064,7 @@ const mapPreviewBarrierLines = {
   desertRuins:[],
   ice:[],
   icePenguin:[],
-  forest:[],
-  forestZigzag:[]
+  forest:[]
 };
 
 canvas.width = window.innerWidth;
@@ -1461,46 +1437,6 @@ const forestTrack = [
   {x:700,y:2400}
 ];
 
-const forestZigzagTrack = [
-  {x:700,y:2400},
-  {x:450,y:2200},
-  {x:350,y:1850},
-  {x:850,y:1650},
-  {x:1250,y:1800},
-  {x:900,y:2050},
-  {x:600,y:1700},
-  {x:950,y:1350},
-  {x:1400,y:1500},
-  {x:1050,y:1800},
-  {x:750,y:1250},
-  {x:1100,y:900},
-  {x:1550,y:1050},
-  {x:1250,y:1300},
-  {x:950,y:750},
-  {x:1300,y:400},
-  {x:1750,y:550},
-  {x:1450,y:850},
-  {x:1200,y:500},
-  {x:1700,y:250},
-  {x:2200,y:450},
-  {x:1950,y:800},
-  {x:2300,y:1100},
-  {x:2750,y:900},
-  {x:2450,y:1300},
-  {x:2200,y:1650},
-  {x:2650,y:1800},
-  {x:3000,y:1550},
-  {x:2800,y:2050},
-  {x:3150,y:2300},
-  {x:2850,y:2600},
-  {x:2400,y:2400},
-  {x:2100,y:2750},
-  {x:1700,y:2500},
-  {x:1400,y:2850},
-  {x:1000,y:2600},
-  {x:700,y:2400}
-];
-
 const villageTheme = {
   terrain:"#5ca85c",
   object:"#1f6d1f",
@@ -1625,15 +1561,6 @@ const maps = [
     difficulty:"NORMAL",
     trackWidth:230,
     track:forestTrack,
-    shortcuts:[],
-    theme:forestTheme
-  },
-  {
-    id:"forestZigzag",
-    name:"포레스트 지그재그 옆마을",
-    difficulty:"VERY HARD",
-    trackWidth:105,
-    track:forestZigzagTrack,
     shortcuts:[],
     theme:forestTheme
   }
