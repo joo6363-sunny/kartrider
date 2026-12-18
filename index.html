@@ -1118,9 +1118,10 @@ document.addEventListener("keyup",e=>{
 let TRACK_WIDTH = 260;
 const START_X = 350;
 const START_Y = 1650;
-const TOP_CHECKPOINT_Y = 700;
-const RIGHT_CHECKPOINT_X = 2200;
-const BOTTOM_CHECKPOINT_Y = 2200;
+// Keep the route gates forgiving so normal racing lines still count a lap.
+const TOP_CHECKPOINT_Y = 900;
+const RIGHT_CHECKPOINT_X = 2000;
+const BOTTOM_CHECKPOINT_Y = 2000;
 const FINISH_LINE_EPSILON = 1e-6;
 
 const normalTrack = [
