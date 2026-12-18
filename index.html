@@ -1078,10 +1078,11 @@ for(const card of kartCards){
 }
 
 startButton.addEventListener("click",()=>{
+  restartRace();
   mainMenu.classList.add("is-hidden");
   document.body.classList.add("race-active");
   menuVisible=false;
-  restartRace();
+  render();
 });
 
 const keys={};
