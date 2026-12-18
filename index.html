@@ -1943,6 +1943,8 @@ let countdownStartTime = 0;
 let menuVisible = true;
 let raceStarted = false;
 let startTime = 0;
+let lapStartedAt = 0;
+let lapTimes = [];
 let finishTime = 0;
 let finished = false;
 let routeStage = 0;
@@ -2015,6 +2017,8 @@ function restartRace(){
  boostUntil=0;
  smoke=[];
  currentLap=1;
+ lapStartedAt=0;
+ lapTimes=[];
  lapAnnouncement="";
  lapAnnouncementStartedAt=0;
  lapAnnouncementUntil=0;
@@ -2154,6 +2158,7 @@ function update(){
 
     raceStarted=true;
     startTime=Date.now();
+    lapStartedAt=startTime;
   }
 
   if(startBoostPending && !car.boosting){
@@ -2375,7 +2380,9 @@ function update(){
     if(Math.abs(acrossTrack) <= TRACK_WIDTH){
 
       if(currentLap===TOTAL_LAPS){
-        finishTime=(Date.now()-startTime)/1000;
+        const lapFinishedAt=Date.now();
+        lapTimes[currentLap-1]=(lapFinishedAt-lapStartedAt)/1000;
+        finishTime=(lapFinishedAt-startTime)/1000;
         const previousBest=bestRecords[selectedMap.id];
         isNewBestRecord=
           !Number.isFinite(previousBest) ||
@@ -2396,6 +2403,9 @@ function update(){
 
         finished=true;
       }else{
+        const lapFinishedAt=Date.now();
+        lapTimes[currentLap-1]=(lapFinishedAt-lapStartedAt)/1000;
+        lapStartedAt=lapFinishedAt;
         currentLap++;
         lapAnnouncement=currentLap===TOTAL_LAPS
           ? "FINAL LAP"
@@ -2788,7 +2798,7 @@ function drawHUD(){
  const panelX=16;
  const panelY=16;
  const panelWidth=Math.min(440,canvas.width-32);
- const panelHeight=250;
+ const panelHeight=258;
  const mutedText="rgba(225,237,248,.58)";
  const whiteText="#f4f8fc";
  const cyan="#28e7d2";
@@ -2902,60 +2912,80 @@ function drawHUD(){
  ctx.font="bold 18px Arial";
  ctx.fillText(currentLap+" / "+TOTAL_LAPS,lapX+12,statsY+52);
 
- const controlsY=panelY+170;
- const controlsGap=8;
- const controlsWidth=(panelWidth-28-controlsGap)/2;
- const driftActive=keys["Shift"] &&
-   (keys["ArrowLeft"] || keys["ArrowRight"]);
  const boostCountdown=car.boosting
    ? Math.max(0,(boostUntil-Date.now())/1000)
    : 0;
 
- const controls=[
-   {
-     x:panelX+14,
-     key:"SHIFT",
-     label:"DRIFT",
-     keyFontSize:10,
-     active:driftActive,
-     activeColor:cyan,
-     activeFill:"rgba(40,231,210,.16)",
-     activeBorder:"rgba(40,231,210,.58)",
-     keyBorder:"rgba(40,231,210,.65)"
-   },
-   {
-     x:panelX+14+controlsWidth+controlsGap,
-     key:car.boosting ? Math.ceil(boostCountdown)+"s" : "CTRL",
-     keyFontSize:car.boosting ? 17 : 10,
-     label:"BOOST",
-     active:car.boosting,
-     activeColor:boostRed,
-     activeFill:"rgba(255,59,48,.18)",
-     activeBorder:"rgba(255,59,48,.65)",
-     keyBorder:"rgba(255,59,48,.75)"
-   }
- ];
+ const boostWidth=Math.min(170,canvas.width-32);
+ const boostX=canvas.width-16-boostWidth;
+ const boostY=canvas.height-16-56;
+ drawRoundedPanel(
+   boostX,boostY,boostWidth,56,10,
+   car.boosting ? "rgba(116,18,24,.92)" : "rgba(7,15,27,.88)",
+   car.boosting ? "rgba(255,91,82,.9)" : "rgba(206,231,247,.2)"
+ );
+ drawRoundedPanel(
+   boostX+10,boostY+14,58,28,6,
+   "rgba(0,0,0,.35)",
+   car.boosting ? "rgba(255,59,48,.75)" : "rgba(255,255,255,.2)"
+ );
+ ctx.fillStyle=car.boosting ? boostRed : whiteText;
+ ctx.font="bold "+(car.boosting ? 17 : 10)+"px Arial";
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+ ctx.fillText(
+   car.boosting ? Math.ceil(boostCountdown)+"s" : "CTRL",
+   boostX+39,
+   boostY+28
+ );
+ ctx.fillStyle=car.boosting ? boostRed : mutedText;
+ ctx.font="bold 12px Arial";
+ ctx.textAlign="left";
+ ctx.fillText("BOOST",boostX+78,boostY+33);
 
- for(const control of controls){
+ const lapTimesY=panelY+170;
+ const lapTimesGap=6;
+ const lapTimesWidth=(panelWidth-28-lapTimesGap*2)/3;
+ const activeLapTime=raceStarted && !finished && lapStartedAt
+   ? (Date.now()-lapStartedAt)/1000
+   : null;
+
+ ctx.textAlign="left";
+ ctx.textBaseline="alphabetic";
+ ctx.fillStyle=mutedText;
+ ctx.font="bold 10px Arial";
+ ctx.fillText("LAP SPLITS",panelX+14,lapTimesY+12);
+
+ for(let lapIndex=0;lapIndex<TOTAL_LAPS;lapIndex++){
+   const splitX=panelX+14+lapIndex*(lapTimesWidth+lapTimesGap);
+   const storedTime=lapTimes[lapIndex];
+   const displayTime=Number.isFinite(storedTime)
+     ? storedTime
+     : lapIndex===currentLap-1 && activeLapTime!==null
+       ? activeLapTime
+       : null;
+
    drawRoundedPanel(
-     control.x,controlsY,controlsWidth,56,10,
-       control.active ? control.activeFill : "rgba(255,255,255,.055)",
-       control.active ? control.activeBorder : "rgba(255,255,255,.08)"
+     splitX,lapTimesY+20,lapTimesWidth,44,8,
+     lapIndex===currentLap-1 && !Number.isFinite(storedTime)
+       ? "rgba(40,231,210,.10)"
+       : "rgba(255,255,255,.055)",
+     lapIndex===currentLap-1 && !Number.isFinite(storedTime)
+       ? "rgba(40,231,210,.38)"
+       : "rgba(255,255,255,.08)"
    );
-   drawRoundedPanel(
-     control.x+10,controlsY+14,58,28,6,
-     "rgba(0,0,0,.35)",
-     control.active ? control.keyBorder : "rgba(255,255,255,.2)"
+   ctx.fillStyle=mutedText;
+   ctx.font="bold 9px Arial";
+   ctx.fillText((lapIndex+1)+" LAP",splitX+9,lapTimesY+35);
+   ctx.fillStyle=displayTime===null ? mutedText : whiteText;
+   ctx.font="bold 13px Arial";
+   ctx.textAlign="right";
+   ctx.fillText(
+     displayTime===null ? "--" : displayTime.toFixed(1)+"s",
+     splitX+lapTimesWidth-9,
+     lapTimesY+47
    );
-   ctx.fillStyle=control.active ? control.activeColor : whiteText;
-   ctx.font="bold "+control.keyFontSize+"px Arial";
-   ctx.textAlign="center";
-   ctx.textBaseline="middle";
-   ctx.fillText(control.key,control.x+39,controlsY+28);
-   ctx.fillStyle=control.active ? control.activeColor : mutedText;
-   ctx.font="bold 12px Arial";
    ctx.textAlign="left";
-   ctx.fillText(control.label,control.x+78,controlsY+33);
  }
 
  ctx.restore();
