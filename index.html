@@ -655,7 +655,7 @@ kbd{
                         <span class="summary-label">LAPS</span>
                     </div>
                     <div class="summary-item">
-                        <span class="summary-value">06</span>
+                        <span class="summary-value">07</span>
                         <span class="summary-label">AVAILABLE TRACKS</span>
                     </div>
                     <div class="summary-item">
@@ -700,7 +700,7 @@ kbd{
             <div class="map-section">
                 <div class="section-heading">
                     <span>맵 선택</span>
-                    <span class="map-count">06 TRACKS</span>
+                    <span class="map-count">07 TRACKS</span>
                 </div>
                 <div class="map-list">
                     <button class="map-card is-selected" id="normalMapCard" data-map-id="normal" data-theme="village" data-difficulty="normal" type="button" aria-pressed="true">
@@ -799,6 +799,23 @@ kbd{
                                 <p class="map-subtitle">ICE · 3 SHORTCUTS</p>
                             </div>
                             <span class="map-difficulty">VERY HARD</span>
+                        </div>
+                    </button>
+                    <button class="map-card" id="icePenguinMapCard" data-map-id="icePenguin" data-theme="ice" data-difficulty="normal" type="button" aria-pressed="false">
+                        <div class="map-art">
+                            <span class="map-selected-mark">✓</span>
+                            <svg viewBox="0 0 250 210" role="img" aria-label="아이스 귀여운 펭귄마을 트랙 미리보기">
+                                <path id="icePenguinPreviewOutline" fill="none" stroke="#07110f" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="icePenguinPreviewRoad" fill="none" stroke="#53616a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path id="icePenguinPreviewCenter" fill="none" stroke="#59f4c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+                            </svg>
+                        </div>
+                        <div class="map-details">
+                            <div>
+                                <h2 class="map-name">아이스 귀여운 펭귄마을</h2>
+                                <p class="map-subtitle">ICE · PENGUIN VILLAGE CIRCUIT</p>
+                            </div>
+                            <span class="map-difficulty">NORMAL</span>
                         </div>
                     </button>
                     <button class="map-card" id="forestMapCard" data-map-id="forest" data-theme="forest" data-difficulty="normal" type="button" aria-pressed="false">
@@ -1004,6 +1021,11 @@ const mapPreviewLines = {
     document.getElementById("icePreviewRoad"),
     document.getElementById("icePreviewCenter")
   ],
+  icePenguin:[
+    document.getElementById("icePenguinPreviewOutline"),
+    document.getElementById("icePenguinPreviewRoad"),
+    document.getElementById("icePenguinPreviewCenter")
+  ],
   forest:[
     document.getElementById("forestPreviewOutline"),
     document.getElementById("forestPreviewRoad"),
@@ -1032,6 +1054,7 @@ const mapPreviewShortcutLines = {
     document.getElementById("icePreviewShortcutRoad"),
     document.getElementById("icePreviewShortcutCenter")
   ],
+  icePenguin:[],
   forest:[]
 };
 const mapPreviewBarrierLines = {
@@ -1040,6 +1063,7 @@ const mapPreviewBarrierLines = {
   desert:[document.getElementById("desertBarrierPreview")],
   desertRuins:[],
   ice:[],
+  icePenguin:[],
   forest:[]
 };
 
@@ -1353,6 +1377,31 @@ const iceShortcuts = [
   ]
 ];
 
+const icePenguinTrack = [
+  {x:700,y:2400},
+  {x:420,y:2200},
+  {x:320,y:1800},
+  {x:450,y:1450},
+  {x:300,y:1100},
+  {x:500,y:800},
+  {x:800,y:650},
+  {x:1100,y:800},
+  {x:1250,y:1100},
+  {x:1550,y:950},
+  {x:1850,y:700},
+  {x:2200,y:850},
+  {x:2450,y:1150},
+  {x:2300,y:1450},
+  {x:2600,y:1750},
+  {x:2350,y:2050},
+  {x:2000,y:1950},
+  {x:1750,y:2250},
+  {x:1450,y:2500},
+  {x:1100,y:2300},
+  {x:900,y:2650},
+  {x:700,y:2400}
+];
+
 const forestTrack = [
   {x:700,y:2400},
   {x:430,y:2200},
@@ -1494,6 +1543,15 @@ const maps = [
     trackWidth:100,
     track:iceTrack,
     shortcuts:iceShortcuts,
+    theme:iceTheme
+  },
+  {
+    id:"icePenguin",
+    name:"아이스 귀여운 펭귄마을",
+    difficulty:"NORMAL",
+    trackWidth:220,
+    track:icePenguinTrack,
+    shortcuts:[],
     theme:iceTheme
   },
   {
