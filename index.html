@@ -183,6 +183,16 @@ body.race-active canvas{
     line-height:1.5;
 }
 
+.license-requirements{
+    display:grid;
+    gap:4px;
+    margin:2px 0 0;
+    padding:0 0 0 16px;
+    color:#c8d3df;
+    font-size:11px;
+    line-height:1.45;
+}
+
 .summary-item{
     display:grid;
     gap:5px;
@@ -697,6 +707,7 @@ kbd{
                     <span class="license-question">&#45817;&#49888;&#51032; &#46972;&#51060;&#49468;&#49828;&#45716;?</span>
                     <strong id="licenseStatus">LICENSE LOCKED</strong>
                     <span id="licenseDetail">모든 트랙의 최고 기록을 등록하세요.</span>
+                    <ul class="license-requirements" id="licenseRequirements"></ul>
                 </div>
                 <section class="kart-section" aria-labelledby="kartHeading">
                     <div class="section-heading">
@@ -968,6 +979,7 @@ const kartCards = [...document.querySelectorAll(".kart-card")];
 const selectedKartLabel = document.getElementById("selectedKartLabel");
 const licenseStatus = document.getElementById("licenseStatus");
 const licenseDetail = document.getElementById("licenseDetail");
+const licenseRequirements = document.getElementById("licenseRequirements");
 const karts = [
   {
     id:"cotton",
@@ -1720,8 +1732,9 @@ function getLicenseResult(){
 
   if(!allTracksRecorded){
     return {
-      rank:"LICENSE LOCKED",
-      detail:recordedTimes.length+" / "+maps.length+" TRACK RECORDS"
+      rank:"ROOKIE",
+      detail:recordedTimes.length+" / "+maps.length+" TRACK RECORDS",
+      requirements:["L3: ALL TRACKS TOTAL 400s OR LESS"]
     };
   }
 
@@ -1731,24 +1744,43 @@ function getLicenseResult(){
     bestRecords.forestDanger<=60;
 
   if(totalTime<=345 && proTracksUnder60){
-    return {rank:"PRO",detail:"TOTAL "+totalTime.toFixed(1)+"s · ICE/FOREST DANGER UNDER 60s"};
+    return {rank:"PRO",detail:"HIGHEST LICENSE ACHIEVED",requirements:["ALL LICENSE CHALLENGES COMPLETE"]};
   }
   if(totalTime<=350){
-    return {rank:"L1",detail:"TOTAL "+totalTime.toFixed(1)+"s / 350s"};
+    return {
+      rank:"L1",
+      detail:"TOTAL "+totalTime.toFixed(1)+"s / 350s",
+      requirements:[
+        "PRO: ALL TRACKS TOTAL 345s OR LESS",
+        "ICE DANGEROUS ICEBERG: 60s OR LESS",
+        "FOREST DANGEROUS WOODS: 60s OR LESS"
+      ]
+    };
   }
   if(totalTime<=370){
-    return {rank:"L2",detail:"TOTAL "+totalTime.toFixed(1)+"s / 370s"};
+    return {rank:"L2",detail:"TOTAL "+totalTime.toFixed(1)+"s / 370s",requirements:["L1: ALL TRACKS TOTAL 350s OR LESS"]};
   }
   if(totalTime<=400){
-    return {rank:"L3",detail:"TOTAL "+totalTime.toFixed(1)+"s / 400s"};
+    return {rank:"L3",detail:"TOTAL "+totalTime.toFixed(1)+"s / 400s",requirements:["L2: ALL TRACKS TOTAL 370s OR LESS"]};
   }
-  return {rank:"LICENSE LOCKED",detail:"TOTAL "+totalTime.toFixed(1)+"s · TRY AGAIN"};
+  return {
+    rank:"ROOKIE",
+    detail:"TOTAL "+totalTime.toFixed(1)+"s · L3 FAILED",
+    requirements:["L3: ALL TRACKS TOTAL 400s OR LESS"]
+  };
 }
 
 function updateLicenseStatus(){
   const result=getLicenseResult();
   licenseStatus.textContent=result.rank;
   licenseDetail.textContent=result.detail;
+  licenseRequirements.replaceChildren(
+    ...result.requirements.map(requirement=>{
+      const item=document.createElement("li");
+      item.textContent=requirement;
+      return item;
+    })
+  );
 }
 
 for(const card of mapCards){
