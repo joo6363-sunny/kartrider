@@ -193,6 +193,14 @@ body.race-active canvas{
     line-height:1.45;
 }
 
+.license-requirements li.is-passed{
+    color:#70e39b;
+}
+
+.license-requirements li.is-failed{
+    color:#ff7474;
+}
+
 .summary-item{
     display:grid;
     gap:5px;
@@ -1744,11 +1752,12 @@ function getLicenseResult(){
   }
 
   const totalTime=recordedTimes.reduce((sum,time)=>sum+time,0);
-  const proTracksUnder60=
+  const proTracksPassed=
+    bestRecords.desertRuins<=50 &&
     bestRecords.ice<=60 &&
     bestRecords.forestDanger<=60;
 
-  if(totalTime<=345 && proTracksUnder60){
+  if(totalTime<=345 && proTracksPassed){
     return {rank:"PRO",detail:"HIGHEST LICENSE ACHIEVED",requirements:["ALL LICENSE CHALLENGES COMPLETE"]};
   }
   if(totalTime<=350){
@@ -1756,9 +1765,10 @@ function getLicenseResult(){
       rank:"L1",
       detail:"TOTAL "+totalTime.toFixed(1)+"s / 350s",
       requirements:[
-        "PRO: ALL TRACKS TOTAL 345s OR LESS",
-        "ICE DANGEROUS ICEBERG: 60s OR LESS",
-        "FOREST DANGEROUS WOODS: 60s OR LESS"
+        {label:"PRO: ALL TRACKS TOTAL 345s OR LESS",passed:totalTime<=345},
+        {label:"DESERT FORGOTTEN RUINS: 50s OR LESS",passed:bestRecords.desertRuins<=50},
+        {label:"ICE DANGEROUS ICEBERG: 60s OR LESS",passed:bestRecords.ice<=60},
+        {label:"FOREST DANGEROUS WOODS: 60s OR LESS",passed:bestRecords.forestDanger<=60}
       ]
     };
   }
@@ -1782,7 +1792,12 @@ function updateLicenseStatus(){
   licenseRequirements.replaceChildren(
     ...result.requirements.map(requirement=>{
       const item=document.createElement("li");
-      item.textContent=requirement;
+      if(typeof requirement==="string"){
+        item.textContent=requirement;
+      }else{
+        item.classList.add(requirement.passed ? "is-passed" : "is-failed");
+        item.textContent=(requirement.passed ? "✓ " : "✕ ")+requirement.label;
+      }
       return item;
     })
   );
