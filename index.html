@@ -2246,8 +2246,10 @@ function update(){
     (car.x-finishLine.x)*finishLine.tangentX +
     (car.y-finishLine.y)*finishLine.tangentY;
  const crossedFinishLine =
-    previousAlong <= FINISH_LINE_EPSILON &&
-    currentAlong > FINISH_LINE_EPSILON;
+    (previousAlong <= FINISH_LINE_EPSILON &&
+      currentAlong > FINISH_LINE_EPSILON) ||
+    (previousAlong >= -FINISH_LINE_EPSILON &&
+      currentAlong < -FINISH_LINE_EPSILON);
 
  if(
     routeStage === 3 &&
