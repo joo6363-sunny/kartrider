@@ -153,6 +153,36 @@ body.race-active canvas{
     margin-top:32px;
 }
 
+.license-card{
+    display:grid;
+    gap:7px;
+    max-width:390px;
+    margin-top:26px;
+    padding:16px 18px;
+    border:1px solid rgba(89,244,197,.26);
+    border-radius:14px;
+    background:linear-gradient(135deg,rgba(89,244,197,.1),rgba(12,19,29,.72));
+}
+
+.license-question{
+    color:#b5c2d0;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.08em;
+}
+
+.license-card strong{
+    color:#59f4c5;
+    font-size:24px;
+    letter-spacing:.1em;
+}
+
+.license-card span:last-child{
+    color:#8191a2;
+    font-size:11px;
+    line-height:1.5;
+}
+
 .summary-item{
     display:grid;
     gap:5px;
@@ -663,6 +693,11 @@ kbd{
                         <span class="summary-label">TIME ATTACK</span>
                     </div>
                 </div>
+                <div class="license-card" aria-live="polite">
+                    <span class="license-question">&#45817;&#49888;&#51032; &#46972;&#51060;&#49468;&#49828;&#45716;?</span>
+                    <strong id="licenseStatus">LICENSE LOCKED</strong>
+                    <span id="licenseDetail">모든 트랙의 최고 기록을 등록하세요.</span>
+                </div>
                 <section class="kart-section" aria-labelledby="kartHeading">
                     <div class="section-heading">
                         <span id="kartHeading">카트 선택</span>
@@ -931,6 +966,8 @@ for(const theme of mapThemes){
 const startButton = document.getElementById("startButton");
 const kartCards = [...document.querySelectorAll(".kart-card")];
 const selectedKartLabel = document.getElementById("selectedKartLabel");
+const licenseStatus = document.getElementById("licenseStatus");
+const licenseDetail = document.getElementById("licenseDetail");
 const karts = [
   {
     id:"cotton",
@@ -1675,6 +1712,45 @@ function loadBestRecords(){
 const bestRecords=loadBestRecords();
 let isNewBestRecord=false;
 
+function getLicenseResult(){
+  const recordedTimes=maps
+    .map(map=>bestRecords[map.id])
+    .filter(time=>Number.isFinite(time));
+  const allTracksRecorded=recordedTimes.length===maps.length;
+
+  if(!allTracksRecorded){
+    return {
+      rank:"LICENSE LOCKED",
+      detail:recordedTimes.length+" / "+maps.length+" TRACK RECORDS"
+    };
+  }
+
+  const totalTime=recordedTimes.reduce((sum,time)=>sum+time,0);
+  const proTracksUnder60=
+    bestRecords.ice<=60 &&
+    bestRecords.forestDanger<=60;
+
+  if(totalTime<=345 && proTracksUnder60){
+    return {rank:"PRO",detail:"TOTAL "+totalTime.toFixed(1)+"s · ICE/FOREST DANGER UNDER 60s"};
+  }
+  if(totalTime<=350){
+    return {rank:"L1",detail:"TOTAL "+totalTime.toFixed(1)+"s / 350s"};
+  }
+  if(totalTime<=370){
+    return {rank:"L2",detail:"TOTAL "+totalTime.toFixed(1)+"s / 370s"};
+  }
+  if(totalTime<=400){
+    return {rank:"L3",detail:"TOTAL "+totalTime.toFixed(1)+"s / 400s"};
+  }
+  return {rank:"LICENSE LOCKED",detail:"TOTAL "+totalTime.toFixed(1)+"s · TRY AGAIN"};
+}
+
+function updateLicenseStatus(){
+  const result=getLicenseResult();
+  licenseStatus.textContent=result.rank;
+  licenseDetail.textContent=result.detail;
+}
+
 for(const card of mapCards){
   const label=document.createElement("span");
   label.className="map-best-time";
@@ -1692,6 +1768,7 @@ function updateBestRecordLabels(){
 }
 
 updateBestRecordLabels();
+updateLicenseStatus();
 
 let selectedMap = maps[0];
 let track = selectedMap.track;
