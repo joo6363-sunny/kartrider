@@ -1071,6 +1071,13 @@ const rightPressed=()=>keyPressed("ArrowRight","Numpad6","6");
 document.addEventListener("keydown",e=>{
     keys[e.key]=true;
     keys[e.code]=true;
+    if(e.code==="Numpad8") keys["ArrowUp"]=true;
+    if(e.code==="Numpad2") keys["ArrowDown"]=true;
+    if(e.code==="Numpad4") keys["ArrowLeft"]=true;
+    if(e.code==="Numpad6") keys["ArrowRight"]=true;
+    if(e.code.startsWith("Numpad") && ["Numpad2","Numpad4","Numpad6","Numpad8"].includes(e.code)){
+      e.preventDefault();
+    }
     if(
       e.code==="KeyR" &&
       !e.repeat &&
@@ -1097,6 +1104,10 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("keyup",e=>{
     keys[e.key]=false;
     keys[e.code]=false;
+    if(e.code==="Numpad8") keys["ArrowUp"]=false;
+    if(e.code==="Numpad2") keys["ArrowDown"]=false;
+    if(e.code==="Numpad4") keys["ArrowLeft"]=false;
+    if(e.code==="Numpad6") keys["ArrowRight"]=false;
 });
 
 let TRACK_WIDTH = 260;
