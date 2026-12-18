@@ -2830,7 +2830,7 @@ function drawHUD(){
  const barY=panelY+46;
 
  ctx.textAlign="left";
- ctx.fillStyle=car.boosting ? boostRed : mutedText;
+ ctx.fillStyle=mutedText;
  ctx.font="bold 11px Arial";
  ctx.fillText("BOOST",panelX+14,barY+14);
  drawRoundedPanel(
@@ -2915,10 +2915,9 @@ function drawHUD(){
  const boostCountdown=car.boosting
    ? Math.max(0,(boostUntil-Date.now())/1000)
    : 0;
-
  const boostWidth=Math.min(170,canvas.width-32);
- const boostX=canvas.width-16-boostWidth;
- const boostY=canvas.height-16-56;
+ const boostX=canvas.width-20-boostWidth;
+ const boostY=20+180+12;
  drawRoundedPanel(
    boostX,boostY,boostWidth,56,10,
    car.boosting ? "rgba(116,18,24,.92)" : "rgba(7,15,27,.88)",
