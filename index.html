@@ -965,10 +965,15 @@ for(const theme of mapThemes){
 
   const cards=document.createElement("div");
   cards.className="map-theme-cards";
-  for(const card of mapCards){
-    if(card.dataset.theme===theme.id){
-      cards.appendChild(card);
-    }
+  const themeCards=mapCards.filter(card=>card.dataset.theme===theme.id);
+  if(theme.id==="ice"){
+    themeCards.sort((first,second)=>
+      first.dataset.mapId==="icePenguin" ? -1 :
+        second.dataset.mapId==="icePenguin" ? 1 : 0
+    );
+  }
+  for(const card of themeCards){
+    cards.appendChild(card);
   }
 
   group.append(heading,cards);
